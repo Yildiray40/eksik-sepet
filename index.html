@@ -1,0 +1,247 @@
+<!doctype html>
+<html lang="tr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="theme-color" content="#f5f7f4" />
+    <title>Eksik Sepet - Prototype</title>
+    <script>
+      /* Tema, sayfa cizilmeden once uygulanir (beyaz/siyah flash olmasin) */
+      (function () {
+        try {
+          var mode = localStorage.getItem("eksikSepetMode") || "light";
+          var accent = localStorage.getItem("eksikSepetAccent") || "green";
+          var dark = mode === "dark" || (mode === "system" && window.matchMedia("(prefers-color-scheme: dark)").matches);
+          document.documentElement.dataset.mode = mode === "system" ? (dark ? "dark" : "light") : mode;
+          document.documentElement.dataset.accent = accent;
+        } catch (error) {}
+      })();
+    </script>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <main class="app-shell">
+      <!-- ILK GIRIS -->
+      <section class="welcome-screen" id="welcomeScreen">
+        <div class="top-controls">
+          <button class="icon-button" type="button" data-open-settings aria-label="Ayarlar" title="Ayarlar">
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.93 0 1.65-.75 1.65-1.69 0-.44-.18-.83-.44-1.12-.29-.29-.44-.65-.44-1.13a1.64 1.64 0 0 1 1.67-1.67h2c3.05 0 5.55-2.5 5.55-5.55C21.97 6.01 17.46 2 12 2z" />
+              <circle cx="7.5" cy="11" r="1.3" fill="#e5533d" stroke="none" />
+              <circle cx="10.5" cy="7" r="1.3" fill="#f3b72f" stroke="none" />
+              <circle cx="15.5" cy="7" r="1.3" fill="#2fa86b" stroke="none" />
+              <circle cx="18" cy="11.5" r="1.3" fill="#3b82f6" stroke="none" />
+            </svg>
+          </button>
+          <div class="language-switch" id="welcomeLanguageSwitch">
+            <button class="active" type="button" data-lang="tr">TR</button>
+            <button type="button" data-lang="en">EN</button>
+          </div>
+        </div>
+        <p class="eyebrow" data-i18n="eyebrow">Akıllı market asistanı</p>
+        <h1 data-i18n="brand">Eksik Sepet</h1>
+        <p class="lead" data-i18n="welcomeLead">
+          Haftanın her günü için market listeni hazırla, kategorilerden ürün seç ve eksik malzemeleri AI ile tamamla.
+        </p>
+        <form class="name-form" id="nameForm">
+          <label for="nameInput" data-i18n="nameLabel">Adın</label>
+          <input id="nameInput" type="text" autocomplete="name" placeholder="Örnek: Yıldıray" required />
+          <button type="submit" data-i18n="startButton">Başla</button>
+        </form>
+      </section>
+
+      <!-- UYGULAMA -->
+      <section class="app-screen hidden" id="appScreen">
+        <header class="topbar">
+          <div class="topbar-copy">
+            <p class="eyebrow" id="greetingText">Merhaba</p>
+            <h1 id="viewTitle">Ana Ekran</h1>
+          </div>
+          <div class="top-actions">
+            <button class="icon-button" type="button" data-open-settings aria-label="Ayarlar" title="Ayarlar">
+              <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.93 0 1.65-.75 1.65-1.69 0-.44-.18-.83-.44-1.12-.29-.29-.44-.65-.44-1.13a1.64 1.64 0 0 1 1.67-1.67h2c3.05 0 5.55-2.5 5.55-5.55C21.97 6.01 17.46 2 12 2z" />
+                <circle cx="7.5" cy="11" r="1.3" fill="#e5533d" stroke="none" />
+                <circle cx="10.5" cy="7" r="1.3" fill="#f3b72f" stroke="none" />
+                <circle cx="15.5" cy="7" r="1.3" fill="#2fa86b" stroke="none" />
+                <circle cx="18" cy="11.5" r="1.3" fill="#3b82f6" stroke="none" />
+              </svg>
+            </button>
+            <div class="language-switch" id="appLanguageSwitch">
+              <button class="active" type="button" data-lang="tr">TR</button>
+              <button type="button" data-lang="en">EN</button>
+            </div>
+          </div>
+        </header>
+
+        <!-- Gun secimi: Ana Ekran, Liste ve Kategori sekmelerinde gorunur -->
+        <section class="section compact" id="daySection">
+          <div class="section-title">
+            <h2 data-i18n="dayPlanTitle">Günlük plan</h2>
+            <span id="dayLabel">Pazartesi</span>
+          </div>
+          <div class="day-tabs" id="dayTabs"></div>
+        </section>
+
+        <!-- 1) ANA EKRAN: tum bolumlerin ozeti -->
+        <div class="view" data-view="home">
+          <section class="section summary-card">
+            <div class="summary-top">
+              <div class="date-copy">
+                <p class="date-day" id="homeDay">Pazartesi</p>
+                <p class="date-full" id="homeDate"></p>
+              </div>
+              <span class="today-chip hidden" id="homeToday" data-i18n="today">Bugün</span>
+            </div>
+            <p class="summary-count" id="homeCount"></p>
+            <div class="progress" aria-hidden="true"><span id="homeProgressBar"></span></div>
+          </section>
+
+          <section class="section">
+            <div class="section-title">
+              <h2 data-i18n="homeListTitle">Market listem</h2>
+              <button class="link-button" type="button" data-go="list" data-i18n="seeAll">Tümünü gör</button>
+            </div>
+            <ul class="shopping-list preview" id="homePreview"></ul>
+          </section>
+
+          <section class="section">
+            <div class="section-title">
+              <h2 data-i18n="categoriesTitle">Kategoriler</h2>
+              <button class="link-button" type="button" data-go="category" data-i18n="seeAll">Tümünü gör</button>
+            </div>
+            <div class="category-grid compact" id="homeCategories"></div>
+          </section>
+
+          <section class="section">
+            <div class="section-title">
+              <h2 data-i18n="aiTitle">AI asistan</h2>
+              <button class="link-button" type="button" data-go="ai" data-i18n="openAi">Asistana sor</button>
+            </div>
+            <p class="hint" data-i18n="homeAiHint">Aklındaki yemeği seç ya da yaz; eksik malzemeleri birlikte bulalım.</p>
+            <div class="quick-recipes" id="homeQuickRecipes"></div>
+          </section>
+        </div>
+
+        <!-- 2) LISTE: gun, tarih ve liste -->
+        <div class="view hidden" data-view="list">
+          <section class="section summary-card">
+            <div class="summary-top">
+              <div class="date-copy">
+                <p class="date-day" id="listDayName">Pazartesi</p>
+                <p class="date-full" id="listDate"></p>
+              </div>
+              <span class="today-chip hidden" id="todayChip" data-i18n="today">Bugün</span>
+            </div>
+          </section>
+
+          <section class="section">
+            <div class="section-title">
+              <h2 data-i18n="shoppingListTitle">Alacaklarım</h2>
+              <span id="itemCount">0 ürün</span>
+            </div>
+            <form class="add-row" id="addForm">
+              <input id="itemInput" type="text" placeholder="Elle ürün ekle" />
+              <button type="submit" data-i18n="addButton">Ekle</button>
+            </form>
+            <ul class="shopping-list" id="shoppingList"></ul>
+            <button class="ghost-button" type="button" id="resetButton" data-i18n="resetButton">Sıfırla</button>
+          </section>
+        </div>
+
+        <!-- 3) KATEGORI: butonlu kategoriler, tiklayinca urunler -->
+        <div class="view hidden" data-view="category">
+          <section class="section" id="categoryGridSection">
+            <div class="section-title">
+              <h2 data-i18n="categoriesTitle">Kategoriler</h2>
+              <span id="categoryTotal"></span>
+            </div>
+            <div class="category-grid" id="categoryGrid"></div>
+          </section>
+
+          <section class="section hidden" id="productSection">
+            <div class="section-title">
+              <button class="back-button" type="button" id="backButton"><span aria-hidden="true">‹</span> <span data-i18n="backToCategories">Kategoriler</span></button>
+              <h2 id="categoryLabel">Kahvaltı</h2>
+            </div>
+            <p class="hint" id="productHint"></p>
+            <div class="product-grid" id="productGrid"></div>
+          </section>
+        </div>
+
+        <!-- 4) AI: yazi alani alt menunun bir satir yukarisinda -->
+        <div class="view hidden" data-view="ai">
+          <section class="section">
+            <div class="section-title">
+              <h2 data-i18n="aiTitle">AI asistan</h2>
+              <span data-i18n="aiSubtitle">Eksik tamamla</span>
+            </div>
+            <div class="quick-recipes" id="quickRecipes"></div>
+            <article class="ai-panel" id="aiPanel">
+              <p data-i18n="aiEmpty">Tarif veya istek yaz; AI o yemek için eksik ürünleri listeye eklemeyi önersin.</p>
+            </article>
+          </section>
+
+          <form class="composer" id="aiForm">
+            <textarea id="aiInput" rows="1" enterkeyhint="send" placeholder="Örnek: menemen yapmak istiyorum"></textarea>
+            <button type="button" id="micButton" class="mic-button" aria-label="Sesli konuş" title="Sesli konuş">
+              <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3z" /><path d="M19 11a7 7 0 0 1-14 0M12 18v3" /></svg>
+            </button>
+            <button type="submit" id="aiSend" aria-label="Öneri al" title="Öneri al">
+              <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7" /></svg>
+            </button>
+          </form>
+        </div>
+
+        <!-- Her zaman altta sabit -->
+        <nav class="bottom-nav" aria-label="Alt gezinme">
+          <button type="button" data-go="home">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z" /></svg>
+            <span data-i18n="navHome">Ana Ekran</span>
+          </button>
+          <button type="button" data-go="list">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6h12M9 12h12M9 18h12M4 6h.01M4 12h.01M4 18h.01" /></svg>
+            <span data-i18n="navList">Liste</span>
+          </button>
+          <button type="button" data-go="category">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7.5" height="7.5" rx="1.5" /><rect x="13.5" y="3" width="7.5" height="7.5" rx="1.5" /><rect x="3" y="13.5" width="7.5" height="7.5" rx="1.5" /><rect x="13.5" y="13.5" width="7.5" height="7.5" rx="1.5" /></svg>
+            <span data-i18n="navCategory">Kategori</span>
+          </button>
+          <button type="button" data-go="ai">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 3l1.9 5.1L18 10l-5.1 1.9L11 17l-1.9-5.1L4 10l5.1-1.9z" /><path d="M18.5 15.5l.8 2.2 2.2.8-2.2.8-.8 2.2-.8-2.2-2.2-.8 2.2-.8z" /></svg>
+            <span data-i18n="navAi">AI</span>
+          </button>
+        </nav>
+      </section>
+    </main>
+
+    <!-- AYARLAR -->
+    <div class="sheet-backdrop hidden" id="settingsBackdrop">
+      <section class="sheet" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
+        <div class="sheet-head">
+          <h2 id="settingsTitle" data-i18n="settingsTitle">Ayarlar</h2>
+          <button class="icon-button small" type="button" id="settingsClose" aria-label="Kapat">×</button>
+        </div>
+
+        <div class="setting-group">
+          <h3 data-i18n="appearanceTitle">Görünüm</h3>
+          <div class="segmented" id="modeSwitch">
+            <button type="button" data-mode-option="light" data-i18n="modeLight">Açık</button>
+            <button type="button" data-mode-option="dark" data-i18n="modeDark">Koyu</button>
+            <button type="button" data-mode-option="black" data-i18n="modeBlack">Siyah</button>
+            <button type="button" data-mode-option="sepia" data-i18n="modeSepia">Sepya</button>
+            <button type="button" data-mode-option="system" data-i18n="modeSystem">Sistem</button>
+          </div>
+        </div>
+
+        <div class="setting-group">
+          <h3 data-i18n="accentTitle">Renk teması</h3>
+          <div class="swatches" id="accentSwatches"></div>
+          <p class="hint" id="accentName"></p>
+        </div>
+      </section>
+    </div>
+
+    <script src="app.js"></script>
+  </body>
+</html>
