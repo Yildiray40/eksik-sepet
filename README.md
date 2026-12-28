@@ -68,3 +68,21 @@ node dev-server.js
 ## Sonraki teknik adim
 
 Bu prototip onaylaninca React Native + TypeScript mobil uygulama iskeletine gecilebilir. AI tarafinda tarif anlama, fotograf analizi ve market urunu eslestirme backend uzerinden guvenli sekilde calistirilir.
+
+## Guncelleme (26 Aralik)
+
+- Sebze-Meyve kategorisi: sol sutun 20 sebze, sag sutun 20 meyve (toplam 40 populer urun)
+- Liste: her urun icin adet (urunun basinda rozet) veya kg (urunun yaninda, orn. 1.5 kg) secimi ve +/- ile miktar; secimi kullanici yapar
+- Alt menunun ortasinda kamera: kagittaki listenin fotografini okuyup listeye yazar (2 kg domates, 3 yumurta gibi miktarlari da anlar), "Geri al" butonu vardir
+- Ana sayfada "Sesle urun ekle": soylenen urunler listeye otomatik yazilir (katalogda olmayanlar da elle urun olarak eklenir)
+- AI: 23 tarif (malzeme miktarlari ve adim adim yapilis); yag gibi malzemelerde alternatif (Tereyagi / Aycicek yagi / Zeytinyagi), tatlilarda zeytinyagi yok
+- AI yazi alaninda mikrofonun yaninda kucuk kamera: yemek adi yazili bir menu, kart veya not fotografindan tarifi bulur
+- Yazi okuma (Tesseract.js) ilk kullanimda internetten yuklenir; GitHub Pages / localhost uzerinde calisir
+- Fotograftaki yemegin kendisini gorup tanimak gercek bir gorsel yapay zeka modeli ister; sonraki adim
+
+## Kategori duzenlemesi
+
+- 16 kategori 20 kategoriye cikti, toplam 341 urun: Kahvaltilik, Sebze-Meyve (20 sebze + 20 meyve), Et-Tavuk-Balik, Sut Urunleri, Firin, Dondurulmus, Bakliyat-Tahil, Makarna-Un, Konserve-Tursu, Yag-Sos, Baharat, Atistirmalik, Tatli-Pastacilik, Icecek, Cay-Kahve, Temizlik, Kisisel Bakim, Bebek, Evcil Hayvan, Ev ve Yasam
+- Her kategoride en az 10 urun var; baharat 21, icecek 14, konserve 15, bakliyat 16 urun
+- Ana sayfada ilk 9 kategori gorunur, "Tumunu gor" ile 20'si de acilir
+- Foto butonlari (alt menu kamerasi ve AI kamerasi) once "Kamerayla cek / Galeriden sec" secimi sunar

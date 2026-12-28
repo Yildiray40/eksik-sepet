@@ -44,7 +44,7 @@ const translations = {
 
     aiTitle: "AI asistan",
     aiSubtitle: "Eksik tamamla",
-    aiPlaceholder: "Örnek: menemen yapmak istiyorum",
+    aiPlaceholder: "Tarif sor veya ürün yaz",
     aiButton: "Öneri al",
     aiEmpty: "Tarif veya istek yaz; AI o yemek için eksik ürünleri listeye eklemeyi önersin.",
     aiCompared: "{day} listesi için tarif malzemelerini karşılaştırdım.",
@@ -70,6 +70,31 @@ const translations = {
     micDenied: "Mikrofon izni verilmedi. Tarayıcı ayarlarından mikrofona izin ver.",
     micError: "Sesi anlayamadım, tekrar dener misin?",
     voiceLang: "tr-TR",
+    unitPiece: "adet",
+    minutes: "dk",
+    servings: "kişilik",
+    ingredientsTitle: "Malzemeler",
+    stepsTitle: "Yapılışı",
+    groupVeg: "Sebze",
+    groupFruit: "Meyve",
+    homeMicTitle: "Sesle ürün ekle",
+    homeMicHint: "Ürünleri söyle, listeye kendiliğinden yazılsın.",
+    scanTitle: "Liste fotoğrafı",
+    scanLoading: "Okuma motoru hazırlanıyor…",
+    scanReading: "Yazılar okunuyor…",
+    scanAdded: "{n} ürün {day} listesine eklendi.",
+    scanNothing: "Fotoğrafta ürün bulamadım. Listeyi daha yakından, düz ve aydınlık çek.",
+    scanFail: "Yazı okuma motoru yüklenemedi. İnternete bağlı olduğundan ve sayfayı GitHub adresinden açtığından emin ol.",
+    scanUndo: "Geri al",
+    scanDone: "Tamam",
+    scanNav: "Liste fotoğrafı çek",
+    pickTitle: "Fotoğraf ekle",
+    pickCamera: "Kamerayla çek",
+    pickGallery: "Galeriden seç",
+    recipeCam: "Fotoğraftan tarif bul",
+    recipeScanTitle: "Fotoğraftan tarif",
+    recipeScanFound: "Fotoğraftaki yazıdan {recipe} tarifini buldum.",
+    recipeScanNone: "Fotoğraftan bir tarif çıkaramadım. Yemeğin adı yazılı bir menü, kart ya da not çekersen bulurum; ya da adını yazman yeterli.",
     vAdded: "{items} listene eklendi ({day}).",
     vRemoved: "{items} listeden çıkarıldı ({day}).",
     vExists: "{items} zaten listede.",
@@ -126,7 +151,7 @@ const translations = {
 
     aiTitle: "AI assistant",
     aiSubtitle: "Complete missing items",
-    aiPlaceholder: "Example: I want to make menemen",
+    aiPlaceholder: "Ask a recipe or add items",
     aiButton: "Get suggestions",
     aiEmpty: "Type a recipe or craving; AI will suggest missing products to add to your list.",
     aiCompared: "I compared the recipe ingredients with your {day} list.",
@@ -152,6 +177,31 @@ const translations = {
     micDenied: "Microphone permission was denied. Allow the microphone in your browser settings.",
     micError: "I could not understand that, please try again.",
     voiceLang: "en-US",
+    unitPiece: "pcs",
+    minutes: "min",
+    servings: "servings",
+    ingredientsTitle: "Ingredients",
+    stepsTitle: "Method",
+    groupVeg: "Vegetables",
+    groupFruit: "Fruits",
+    homeMicTitle: "Add by voice",
+    homeMicHint: "Say the items and they are written to your list automatically.",
+    scanTitle: "List photo",
+    scanLoading: "Preparing the text reader…",
+    scanReading: "Reading the text…",
+    scanAdded: "{n} items added to your {day} list.",
+    scanNothing: "I could not find items in the photo. Take it closer, flat and well lit.",
+    scanFail: "The text reader could not load. Make sure you are online and open the page from the GitHub address.",
+    scanUndo: "Undo",
+    scanDone: "Done",
+    scanNav: "Photograph a list",
+    pickTitle: "Add a photo",
+    pickCamera: "Take a photo",
+    pickGallery: "Choose from gallery",
+    recipeCam: "Find recipe from photo",
+    recipeScanTitle: "Recipe from photo",
+    recipeScanFound: "I found the recipe for {recipe} from the text in the photo.",
+    recipeScanNone: "I could not find a recipe in the photo. Photograph a menu, card or note with the dish name, or just type the name.",
     vAdded: "Added to your {day} list: {items}.",
     vRemoved: "Removed from your {day} list: {items}.",
     vExists: "Already on the list: {items}.",
@@ -200,97 +250,157 @@ const views = ["home", "list", "category", "ai"];
 const viewTitleKeys = { home: "viewHome", list: "viewList", category: "viewCategory", ai: "viewAi" };
 
 const categoryData = [
-  ["breakfast", "Kahvaltı", "Breakfast", "Yumurta|Eggs,Peynir|Cheese,Zeytin|Olives,Bal|Honey,Reçel|Jam,Sucuk|Turkish sausage,Simit|Simit,Tahin pekmez|Tahini molasses,Mısır gevreği|Corn flakes,Çikolatalı krem|Chocolate spread"],
-  ["produce", "Sebze-Meyve", "Fruit & Vegetables", "Domates|Tomato,Salatalık|Cucumber,Patates|Potato,Soğan|Onion,Biber|Pepper,Havuç|Carrot,Marul|Lettuce,Maydanoz|Parsley,Nane|Mint,Limon|Lemon,Sarımsak|Garlic,Patlıcan|Eggplant,Kabak|Zucchini,Elma|Apple,Muz|Banana,Portakal|Orange,Çilek|Strawberry,Üzüm|Grapes,Avokado|Avocado"],
-  ["meat", "Et-Tavuk-Balık", "Meat, Chicken & Fish", "Tavuk|Chicken,Kıyma|Ground beef,Kuşbaşı et|Diced beef,Hindi|Turkey,Balık|Fish,Somon|Salmon,Köfte|Meatballs,Sosis|Sausage,Salam|Salami,Pirzola|Lamb chops"],
-  ["dairy", "Süt Ürünleri", "Dairy", "Süt|Milk,Yoğurt|Yogurt,Ayran|Ayran,Kaşar|Kashar cheese,Beyaz peynir|Feta cheese,Tereyağı|Butter,Krema|Cream,Labne|Labneh,Kaymak|Clotted cream,Kefir|Kefir"],
-  ["bakery", "Fırın", "Bakery", "Ekmek|Bread,Lavaş|Lavash,Tortilla|Tortilla,Poğaça|Pogaca,Börek|Borek,Pasta|Cake,Kruvasan|Croissant"],
-  ["frozen", "Dondurulmuş", "Frozen", "Dondurma|Ice cream,Dondurulmuş sebze|Frozen vegetables,Patates kızartması|French fries,Dondurulmuş pizza|Frozen pizza,Dondurulmuş mantı|Frozen dumplings"],
-  ["grain", "Bakliyat-Makarna", "Grains & Pasta", "Un|Flour,Makarna|Pasta,Pirinç|Rice,Bulgur|Bulgur,Yulaf|Oats,Galeta unu|Breadcrumbs,İrmik|Semolina,Mercimek|Lentils,Nohut|Chickpeas,Fasulye|Beans"],
-  ["pantry", "Yağ-Sos-Konserve", "Oil, Sauce & Canned", "Zeytinyağı|Olive oil,Ayçiçek yağı|Sunflower oil,Salça|Tomato paste,Ketçap|Ketchup,Mayonez|Mayonnaise,Turşu|Pickles,Ton balığı|Tuna,Konserve mısır|Canned corn,Sirke|Vinegar,Tuz|Salt,Karabiber|Black pepper,Baharat|Spices"],
-  ["snacks", "Atıştırmalık", "Snacks", "Cips|Chips,Kraker|Crackers,Kuruyemiş|Nuts,Çikolata|Chocolate,Bisküvi|Biscuits,Patlamış mısır|Popcorn,Gofret|Wafer,Kuru meyve|Dried fruit"],
-  ["desserts", "Tatlı-Şeker", "Sweets & Baking", "Şeker|Sugar,Kakao|Cocoa,Puding|Pudding,Çikolata sosu|Chocolate sauce,Vanilin|Vanilla,Kabartma tozu|Baking powder,Damla çikolata|Chocolate chips,Nişasta|Starch"],
-  ["drinks", "İçecek", "Drinks", "Su|Water,Maden suyu|Mineral water,Meyve suyu|Juice,Kola|Cola,Soğuk çay|Iced tea,Çay|Tea,Kahve|Coffee,Bitki çayı|Herbal tea,Sıcak çikolata|Hot chocolate"],
-  ["cleaning", "Temizlik", "Cleaning", "Bulaşık deterjanı|Dish soap,Çamaşır deterjanı|Laundry detergent,Yumuşatıcı|Fabric softener,Çöp torbası|Trash bags,Kağıt havlu|Paper towels,Tuvalet kağıdı|Toilet paper,Çamaşır suyu|Bleach,Yüzey temizleyici|Surface cleaner,Sünger|Sponge"],
-  ["care", "Kişisel Bakım", "Personal Care", "Şampuan|Shampoo,Sabun|Soap,Duş jeli|Shower gel,Diş macunu|Toothpaste,Diş fırçası|Toothbrush,Deodorant|Deodorant,Kolonya|Cologne,Islak mendil|Wet wipes"],
-  ["baby", "Bebek", "Baby", "Bebek bezi|Diapers,Bebek maması|Baby food,Bebek şampuanı|Baby shampoo,Bebek ıslak mendil|Baby wipes"],
-  ["pet", "Evcil Hayvan", "Pets", "Kedi maması|Cat food,Köpek maması|Dog food,Kedi kumu|Cat litter"],
-  ["home", "Ev ve Yaşam", "Home", "Pil|Batteries,Ampul|Light bulb,Alüminyum folyo|Aluminum foil,Streç film|Plastic wrap,Pişirme kağıdı|Baking paper,Peçete|Napkins"],
+  ["breakfast", "Kahvaltılık", "Breakfast", "Yumurta|Eggs,Peynir|Cheese,Zeytin|Olives,Siyah zeytin|Black olives,Bal|Honey,Reçel|Jam,Sucuk|Turkish sausage,Tahin|Tahini,Pekmez|Molasses,Tahin pekmez|Tahini molasses,Fıstık ezmesi|Peanut butter,Çikolatalı krem|Chocolate spread,Mısır gevreği|Corn flakes,Müsli|Muesli,Granola|Granola,Zeytin ezmesi|Olive paste"],
+  ["produce", "Sebze-Meyve", "Vegetables & Fruits", "Soğan|Onion,Patates|Potato,Domates|Tomato,Salatalık|Cucumber,Sarımsak|Garlic,Nane|Mint,Marul|Lettuce,Lahana|Cabbage,Pırasa|Leek,Karnabahar|Cauliflower,Kabak|Zucchini,Biber|Pepper,Patlıcan|Eggplant,Havuç|Carrot,Maydanoz|Parsley,Dereotu|Dill,Ispanak|Spinach,Brokoli|Broccoli,Mantar|Mushroom,Turp|Radish", "Elma|Apple,Armut|Pear,Mandalina|Tangerine,Karpuz|Watermelon,Kavun|Melon,Portakal|Orange,Şeftali|Peach,Erik|Plum,Muz|Banana,Çilek|Strawberry,Üzüm|Grapes,Limon|Lemon,Kiraz|Cherry,Vişne|Sour cherry,Kayısı|Apricot,Nar|Pomegranate,Kivi|Kiwi,Ananas|Pineapple,İncir|Fig,Avokado|Avocado"],
+  ["meat", "Et-Tavuk-Balık", "Meat, Chicken & Fish", "Tavuk|Chicken,Tavuk göğsü|Chicken breast,Tavuk but|Chicken thighs,Tavuk kanat|Chicken wings,Bütün tavuk|Whole chicken,Kıyma|Ground beef,Kuşbaşı et|Diced beef,Biftek|Steak,Antrikot|Entrecote,Kuzu eti|Lamb,Pirzola|Lamb chops,Hindi|Turkey,Köfte|Meatballs,Sosis|Sausage,Salam|Salami,Jambon|Ham,Ciğer|Liver,Balık|Fish,Somon|Salmon,Levrek|Sea bass,Çipura|Sea bream,Hamsi|Anchovy,Karides|Shrimp"],
+  ["dairy", "Süt Ürünleri", "Dairy", "Süt|Milk,Laktozsuz süt|Lactose-free milk,Yoğurt|Yogurt,Süzme yoğurt|Strained yogurt,Ayran|Ayran,Kefir|Kefir,Kaşar|Kashar cheese,Beyaz peynir|Feta cheese,Tulum peyniri|Tulum cheese,Lor peyniri|Cottage cheese,Krem peynir|Cream cheese,Mozzarella|Mozzarella,Dil peyniri|String cheese,Tereyağı|Butter,Krema|Cream,Labne|Labneh,Kaymak|Clotted cream"],
+  ["bakery", "Fırın", "Bakery", "Ekmek|Bread,Tost ekmeği|Sandwich bread,Çavdar ekmeği|Rye bread,Lavaş|Lavash,Tortilla|Tortilla,Pide|Pide,Simit|Simit,Poğaça|Pogaca,Börek|Borek,Kruvasan|Croissant,Pasta|Cake,Kurabiye|Cookies,Galeta|Rusk,Bazlama|Bazlama"],
+  ["frozen", "Dondurulmuş", "Frozen", "Dondurma|Ice cream,Dondurulmuş sebze|Frozen vegetables,Dondurulmuş bezelye|Frozen peas,Dondurulmuş ıspanak|Frozen spinach,Dondurulmuş meyve|Frozen fruit,Patates kızartması|French fries,Dondurulmuş pizza|Frozen pizza,Dondurulmuş mantı|Frozen dumplings,Dondurulmuş börek|Frozen pastry,Tavuk nugget|Chicken nuggets,Dondurulmuş hamur|Frozen dough,Buz|Ice"],
+  ["legumes", "Bakliyat-Tahıl", "Legumes & Grains", "Mercimek|Red lentils,Yeşil mercimek|Green lentils,Nohut|Chickpeas,Fasulye|White beans,Barbunya|Borlotti beans,Börülce|Black-eyed peas,Kuru bezelye|Dried peas,Bulgur|Bulgur,Pirinç|Rice,Baldo pirinç|Baldo rice,Yulaf|Oats,Arpa|Barley,Kinoa|Quinoa,Karabuğday|Buckwheat,Chia tohumu|Chia seeds,Keten tohumu|Flaxseed"],
+  ["pasta", "Makarna-Un", "Pasta & Flour", "Makarna|Pasta,Spagetti|Spaghetti,Penne|Penne,Burgu makarna|Fusilli,Erişte|Egg noodles,Şehriye|Vermicelli,Arpa şehriye|Orzo,Noodle|Instant noodles,Kuskus|Couscous,Un|Flour,Mısır unu|Corn flour,Galeta unu|Breadcrumbs,İrmik|Semolina,Yufka|Yufka"],
+  ["canned", "Konserve-Turşu", "Canned & Pickles", "Ton balığı|Tuna,Sardalya|Sardines,Konserve mısır|Canned corn,Konserve bezelye|Canned peas,Konserve nohut|Canned chickpeas,Konserve fasulye|Canned beans,Konserve domates|Canned tomatoes,Konserve mantar|Canned mushrooms,Yaprak sarma|Stuffed grape leaves,Közlenmiş biber|Roasted peppers,Turşu|Pickles,Salatalık turşusu|Pickled cucumbers,Biber turşusu|Pickled peppers,Kornişon|Gherkins,Hazır çorba|Instant soup"],
+  ["sauces", "Yağ-Sos", "Oils & Sauces", "Zeytinyağı|Olive oil,Ayçiçek yağı|Sunflower oil,Mısırözü yağı|Corn oil,Margarin|Margarine,Salça|Tomato paste,Biber salçası|Pepper paste,Domates sosu|Tomato sauce,Ketçap|Ketchup,Mayonez|Mayonnaise,Hardal|Mustard,Sirke|Vinegar,Nar ekşisi|Pomegranate molasses,Limon sosu|Lemon juice,Soya sosu|Soy sauce,Acı sos|Hot sauce,Barbekü sos|BBQ sauce,Pesto|Pesto"],
+  ["spices", "Baharat", "Spices", "Tuz|Salt,Karabiber|Black pepper,Pul biber|Chili flakes,Toz biber|Paprika,Kimyon|Cumin,Kekik|Thyme,Kuru nane|Dried mint,Tarçın|Cinnamon,Zerdeçal|Turmeric,Köri|Curry,Karanfil|Cloves,Yenibahar|Allspice,Zencefil|Ginger,Sumak|Sumac,Biberiye|Rosemary,Defne yaprağı|Bay leaves,Çörek otu|Nigella seeds,Susam|Sesame,Muskat|Nutmeg,Kişniş|Coriander,Baharat|Mixed spices"],
+  ["snacks", "Atıştırmalık", "Snacks & Nuts", "Cips|Chips,Kraker|Crackers,Bisküvi|Biscuits,Gofret|Wafer,Çikolata|Chocolate,Patlamış mısır|Popcorn,Kuruyemiş|Mixed nuts,Fındık|Hazelnuts,Fıstık|Peanuts,Badem|Almonds,Ceviz|Walnuts,Antep fıstığı|Pistachios,Leblebi|Roasted chickpeas,Çekirdek|Sunflower seeds,Kuru meyve|Dried fruit,Kuru kayısı|Dried apricots,Protein bar|Protein bar,Lokum|Turkish delight,Sakız|Gum,Jelibon|Gummy candy"],
+  ["sweets", "Tatlı-Pastacılık", "Sweets & Baking", "Şeker|Sugar,Pudra şekeri|Powdered sugar,Esmer şeker|Brown sugar,Küp şeker|Sugar cubes,Kakao|Cocoa,Puding|Pudding,Çikolata sosu|Chocolate sauce,Damla çikolata|Chocolate chips,Vanilin|Vanilla,Kabartma tozu|Baking powder,Karbonat|Baking soda,Maya|Yeast,Nişasta|Starch,Jelatin|Gelatin,Hindistan cevizi|Coconut,Krem şanti|Whipped cream"],
+  ["drinks", "İçecek", "Drinks", "Su|Water,Maden suyu|Mineral water,Soda|Soda,Gazoz|Lemon soda,Meyve suyu|Juice,Portakal suyu|Orange juice,Vişne suyu|Sour cherry juice,Limonata|Lemonade,Kola|Cola,Gazlı içecek|Soft drink,Soğuk çay|Iced tea,Şalgam|Turnip juice,Enerji içeceği|Energy drink,İzotonik içecek|Sports drink"],
+  ["hotdrinks", "Çay-Kahve", "Tea & Coffee", "Çay|Tea,Siyah çay|Black tea,Yeşil çay|Green tea,Bitki çayı|Herbal tea,Ihlamur|Linden tea,Ada çayı|Sage tea,Papatya çayı|Chamomile tea,Türk kahvesi|Turkish coffee,Filtre kahve|Filter coffee,Hazır kahve|Instant coffee,Üçü bir arada kahve|3-in-1 coffee,Sıcak çikolata|Hot chocolate,Salep|Salep,Kahve kreması|Coffee creamer"],
+  ["cleaning", "Temizlik", "Cleaning", "Bulaşık deterjanı|Dish soap,Bulaşık makinesi tableti|Dishwasher tablets,Çamaşır deterjanı|Laundry detergent,Yumuşatıcı|Fabric softener,Çamaşır suyu|Bleach,Yüzey temizleyici|Surface cleaner,Cam temizleyici|Glass cleaner,Yer temizleyici|Floor cleaner,Banyo temizleyici|Bathroom cleaner,Kireç çözücü|Descaler,Çöp torbası|Trash bags,Kağıt havlu|Paper towels,Tuvalet kağıdı|Toilet paper,Sünger|Sponge,Bulaşık bezi|Dishcloth,Temizlik eldiveni|Cleaning gloves"],
+  ["care", "Kişisel Bakım", "Personal Care", "Şampuan|Shampoo,Saç kremi|Conditioner,Sabun|Soap,Sıvı sabun|Liquid soap,Duş jeli|Shower gel,Diş macunu|Toothpaste,Diş fırçası|Toothbrush,Ağız gargarası|Mouthwash,Deodorant|Deodorant,Kolonya|Cologne,Islak mendil|Wet wipes,Tıraş köpüğü|Shaving foam,Tıraş bıçağı|Razor,Yüz kremi|Face cream,El kremi|Hand cream,Güneş kremi|Sunscreen,Hijyenik ped|Sanitary pads,Pamuk|Cotton,Kulak çubuğu|Cotton swabs"],
+  ["baby", "Bebek", "Baby", "Bebek bezi|Diapers,Bebek maması|Baby food,Devam sütü|Formula,Bebek bisküvisi|Baby biscuits,Bebek şampuanı|Baby shampoo,Bebek sabunu|Baby soap,Bebek ıslak mendil|Baby wipes,Pişik kremi|Diaper cream,Bebek yağı|Baby oil,Bebek pudrası|Baby powder,Biberon|Baby bottle,Emzik|Pacifier"],
+  ["pet", "Evcil Hayvan", "Pets", "Kedi maması|Cat food,Kedi konservesi|Wet cat food,Kedi kumu|Cat litter,Kedi ödülü|Cat treats,Köpek maması|Dog food,Köpek ödülü|Dog treats,Kuş yemi|Bird seed,Balık yemi|Fish food,Mama kabı|Pet bowl,Tasma|Leash"],
+  ["home", "Ev ve Yaşam", "Home", "Pil|Batteries,Ampul|Light bulb,Mum|Candle,Çakmak|Lighter,Kibrit|Matches,Alüminyum folyo|Aluminum foil,Streç film|Plastic wrap,Pişirme kağıdı|Baking paper,Peçete|Napkins,Buzdolabı poşeti|Freezer bags,Saklama kabı|Food container,Tek kullanımlık bardak|Disposable cups,Tek kullanımlık tabak|Disposable plates,Kürdan|Toothpicks,Uzatma kablosu|Extension cord"],
 ];
 
-const categories = categoryData.map(([id, tr, en, list]) => ({
+const parseProducts = (list, group) =>
+  list.split(",").map((entry) => {
+    const [productTr, productEn] = entry.split("|");
+    return group ? { tr: productTr, en: productEn, group } : { tr: productTr, en: productEn };
+  });
+
+const categories = categoryData.map(([id, tr, en, list, fruits]) => ({
   id,
   tr,
   en,
-  products: list.split(",").map((entry) => {
-    const [productTr, productEn] = entry.split("|");
-    return { tr: productTr, en: productEn };
-  }),
+  products: fruits ? [...parseProducts(list, "veg"), ...parseProducts(fruits, "fruit")] : parseProducts(list),
 }));
 
-const recipes = [
-  {
-    id: "menemen",
-    keywords: ["menemen", "egg tomato", "tomato eggs"],
-    tr: "Menemen",
-    en: "Menemen",
-    items: ["Yumurta", "Domates", "Biber", "Sogan", "Tereyagi", "Ekmek"],
-  },
-  {
-    id: "breakfast",
-    keywords: ["kahvalti", "breakfast"],
-    tr: "Kahvaltı tabağı",
-    en: "Breakfast plate",
-    items: ["Yumurta", "Peynir", "Zeytin", "Domates", "Salatalik", "Cay", "Ekmek"],
-  },
-  {
-    id: "pasta",
-    keywords: ["makarna", "pasta"],
-    tr: "Domatesli makarna",
-    en: "Tomato pasta",
-    items: ["Makarna", "Domates", "Salca", "Kasar", "Zeytinyagi", "Baharat"],
-  },
-  {
-    id: "chickenRice",
-    keywords: ["tavuk pilav", "chicken rice", "pilav"],
-    tr: "Tavuklu pilav",
-    en: "Chicken rice",
-    items: ["Tavuk", "Pirinc", "Yogurt", "Tereyagi", "Baharat"],
-  },
-  {
-    id: "cake",
-    keywords: ["kek", "cake", "tatli", "dessert"],
-    tr: "Kakaolu kek",
-    en: "Cocoa cake",
-    items: ["Un", "Seker", "Sut", "Kakao", "Yumurta", "Kabartma tozu"],
-  },
-  {
-    id: "salad",
-    keywords: ["salata", "salad", "hafif", "light"],
-    tr: "Mevsim salata",
-    en: "Seasonal salad",
-    items: ["Marul", "Domates", "Salatalik", "Limon", "Zeytinyagi"],
-  },
+// Tarif: [id, anahtar kelimeler, TR, EN, dakika, kisi, malzemeler, TR adimlar, EN adimlar]
+// Malzeme: "Ad/Alternatif:miktar"; alternatiflerden biri yeterlidir (herhangi bir yag gibi)
+const recipeData = [
+  ["menemen", "menemen", "Menemen", "Menemen", 20, 2,
+    "Yumurta:4 adet,Domates:3 adet,Biber:2 adet,Soğan:1 adet,Tereyağı/Ayçiçek yağı/Zeytinyağı:1 yk,Tuz:1 tk",
+    "Soğanı ve biberi küçük doğrayıp yağda kavur.|Rendelenmiş domatesi ekle, suyunu çekene kadar pişir.|Yumurtaları kırıp hafifçe karıştır, tuzunu ekle.|Yumurtalar kıvamını alınca ocaktan al ve sıcak servis et.",
+    "Dice the onion and peppers and sauté them in the fat.|Add grated tomatoes and cook until the juice reduces.|Crack in the eggs, stir gently and add salt.|Take off the heat once the eggs set and serve hot."],
+  ["breakfast", "kahvaltı,kahvalti,breakfast,serpme", "Kahvaltı tabağı", "Breakfast plate", 15, 2,
+    "Yumurta:2 adet,Peynir:100 g,Zeytin:10 adet,Domates:1 adet,Salatalık:1 adet,Ekmek:4 dilim,Bal/Reçel:2 yk",
+    "Yumurtaları 7 dakika haşlayıp soğuk suda kabuğunu soy.|Domates ve salatalığı dilimle.|Peynir, zeytin ve bal ya da reçeli tabağa dizip ekmekle servis et.",
+    "Boil the eggs for 7 minutes and peel them under cold water.|Slice the tomato and cucumber.|Arrange the cheese, olives and honey or jam on a plate and serve with bread."],
+  ["pasta", "makarna,spagetti,spaghetti,pasta", "Domatesli makarna", "Tomato pasta", 25, 2,
+    "Makarna:250 g,Domates:4 adet,Sarımsak:2 diş,Zeytinyağı/Ayçiçek yağı:2 yk,Kaşar:50 g,Tuz:1 tk,Karabiber:1 tutam",
+    "Makarnayı bol tuzlu suda haşlayıp süz.|Sarımsağı yağda hafifçe kavur, rendelenmiş domatesi ekleyip 10 dakika pişir.|Makarnayı sosla karıştır, üzerine kaşar rendele.",
+    "Boil the pasta in plenty of salted water and drain.|Lightly fry the garlic in oil, add grated tomatoes and cook for 10 minutes.|Toss the pasta with the sauce and grate cheese on top."],
+  ["rice", "tavuklu pilav,pilav,chicken rice", "Tavuklu pilav", "Chicken rice", 40, 3,
+    "Tavuk:300 g,Pirinç:1.5 sb,Soğan:1 adet,Tereyağı/Ayçiçek yağı:2 yk,Tuz:1 tk,Karabiber:1 tk",
+    "Tavuğu küp doğrayıp yağda soteleyerek pişir.|Doğranmış soğanı ve yıkanmış pirinci ekle, 3 dakika kavur.|Sıcak su, tuz ve karabiberi ekleyip kısık ateşte 15 dakika pişir.|Kapağı açmadan 10 dakika demlendir.",
+    "Dice the chicken and cook it in the fat.|Add chopped onion and washed rice and fry for 3 minutes.|Add hot water, salt and pepper and cook on low heat for 15 minutes.|Let it rest covered for 10 minutes."],
+  ["cake", "kek,cake,kakaolu", "Kakaolu kek", "Cocoa cake", 50, 8,
+    "Yumurta:3 adet,Şeker:1 sb,Un:2 sb,Süt:1 sb,Ayçiçek yağı/Tereyağı:0.5 sb,Kakao:2 yk,Kabartma tozu:1 pk",
+    "Yumurta ve şekeri köpürene kadar çırp.|Süt ve yağı ekle; un, kakao ve kabartma tozunu eleyerek karıştır.|Yağlanmış kalıba dökerek 175 derecede 35 dakika pişir.",
+    "Whisk the eggs and sugar until foamy.|Add milk and oil; sift in flour, cocoa and baking powder and mix.|Pour into a greased pan and bake at 175 C for 35 minutes."],
+  ["salad", "salata,salad", "Mevsim salata", "Seasonal salad", 10, 2,
+    "Marul:1 adet,Domates:2 adet,Salatalık:2 adet,Limon:1 adet,Zeytinyağı:3 yk,Tuz:1 tk",
+    "Marul, domates ve salatalığı yıkayıp doğra.|Limon suyu, zeytinyağı ve tuzla sosu hazırla.|Sosu salatanın üzerine gezdirip hemen servis et.",
+    "Wash and chop the lettuce, tomatoes and cucumbers.|Mix lemon juice, olive oil and salt for the dressing.|Pour over the salad and serve right away."],
+  ["omelette", "omlet,omelette,omelet", "Peynirli omlet", "Cheese omelette", 10, 1,
+    "Yumurta:3 adet,Süt:3 yk,Kaşar:50 g,Biber:1 adet,Tereyağı/Ayçiçek yağı:1 yk,Tuz:1 tutam",
+    "Yumurta, süt ve tuzu çırp.|Tavada yağı ısıtıp doğranmış biberi 1 dakika kavur.|Yumurtayı dökün, üzerine kaşarı serpip kapağı kapat ve kısık ateşte pişir.|Ortadan katlayıp servis et.",
+    "Beat the eggs, milk and salt.|Heat the fat in a pan and fry the chopped pepper for 1 minute.|Pour in the eggs, sprinkle the cheese, cover and cook on low heat.|Fold in half and serve."],
+  ["soup", "çorba,corba,soup", "Mercimek çorbası", "Lentil soup", 35, 4,
+    "Mercimek:1 sb,Soğan:1 adet,Havuç:1 adet,Patates:1 adet,Tereyağı/Ayçiçek yağı:1 yk,Limon:1 adet,Tuz:1 tk",
+    "Soğan, havuç ve patatesi doğrayıp yağda kavur.|Yıkanmış mercimeği ve 6 su bardağı suyu ekleyip 25 dakika pişir.|Blenderdan geçirip tuzunu ayarla, limonla servis et.",
+    "Chop the onion, carrot and potato and sauté in the fat.|Add washed lentils and 6 cups of water and cook for 25 minutes.|Blend smooth, adjust the salt and serve with lemon."],
+  ["meatballs", "köfte,kofte,meatball", "Izgara köfte", "Grilled meatballs", 40, 4,
+    "Kıyma:500 g,Soğan:1 adet,Galeta unu:3 yk,Yumurta:1 adet,Maydanoz:1 dem,Tuz:1 tk,Karabiber:1 tk",
+    "Soğanı rendeleyip suyunu sık; tüm malzemeleri yoğur.|Yarım saat buzdolabında dinlendir.|Şekil verip ızgarada ya da tavada iki yüzünü pişir.",
+    "Grate the onion, squeeze out the juice and knead everything together.|Rest in the fridge for 30 minutes.|Shape and cook on a grill or pan, turning once."],
+  ["pizza", "pizza", "Ev yapımı pizza", "Homemade pizza", 60, 3,
+    "Un:3 sb,Maya:1 pk,Zeytinyağı/Ayçiçek yağı:3 yk,Salça:2 yk,Kaşar:150 g,Sucuk:100 g,Mantar:100 g,Tuz:1 tk",
+    "Un, maya, yağ, tuz ve ılık suyla hamuru yoğur, 30 dakika dinlendir.|Hamuru açıp salçayı sür; kaşar, sucuk ve mantarı diz.|220 derece fırında 15 dakika pişir.",
+    "Knead flour, yeast, oil, salt and warm water into a dough and rest 30 minutes.|Roll it out, spread the paste and add cheese, sausage and mushrooms.|Bake at 220 C for 15 minutes."],
+  ["pancake", "krep,pankek,pancake,crepe", "Krep", "Pancakes", 25, 3,
+    "Un:1.5 sb,Süt:2 sb,Yumurta:2 adet,Şeker:1 yk,Tereyağı/Ayçiçek yağı:1 yk,Bal/Çikolatalı krem/Reçel:3 yk,Tuz:1 tutam",
+    "Un, süt, yumurta, şeker ve tuzu pürüzsüz çırp.|Yağlanmış tavaya bir kepçe dök, iki yüzünü pişir.|Bal, reçel ya da çikolatalı kremle servis et.",
+    "Whisk flour, milk, eggs, sugar and salt until smooth.|Pour a ladle into a greased pan and cook both sides.|Serve with honey, jam or chocolate spread."],
+  ["fish", "fırında balık,firinda balik,baked fish,fish dinner", "Fırında balık", "Baked fish", 35, 2,
+    "Balık:2 adet,Limon:1 adet,Zeytinyağı/Ayçiçek yağı:2 yk,Domates:1 adet,Marul:1 adet,Tuz:1 tk,Karabiber:1 tk",
+    "Balığı yıkayıp tuz, karabiber ve yağla marine et.|200 derece fırında 20 dakika pişir.|Limon ve marul-domates salatasıyla servis et.",
+    "Wash the fish and marinate with salt, pepper and oil.|Bake at 200 C for 20 minutes.|Serve with lemon and a lettuce and tomato salad."],
+  ["beans", "kuru fasulye,white bean", "Kuru fasulye", "White bean stew", 60, 4,
+    "Fasulye:2 sb,Soğan:1 adet,Salça:1 yk,Tereyağı/Ayçiçek yağı:2 yk,Tuz:1 tk,Pirinç:1 sb",
+    "Fasulyeyi gece suda beklet, süz.|Soğanı yağda kavurup salçayı ekle.|Fasulyeyi ve sıcak suyu ekleyip düdüklü tencerede 25 dakika pişir.|Pilavla servis et.",
+    "Soak the beans overnight and drain.|Fry the onion in the fat and add the paste.|Add beans and hot water and pressure-cook for 25 minutes.|Serve with rice."],
+  ["toast", "tost,sandviç,sandvic,sandwich,toast", "Karışık tost", "Toasted sandwich", 10, 2,
+    "Ekmek:4 dilim,Kaşar:100 g,Sucuk:50 g,Domates:1 adet,Tereyağı:1 yk",
+    "Ekmeklerin arasına kaşar, sucuk ve domatesi koy.|Tost makinesini ya da tavayı tereyağıyla ısıt.|İki yüzü kızarana kadar pişir.",
+    "Layer cheese, sausage and tomato between the bread slices.|Heat the toaster or pan with butter.|Cook until golden on both sides."],
+  ["potato", "fırın patates,firin patates,roasted potato", "Fırın patates", "Roasted potatoes", 50, 3,
+    "Patates:4 adet,Zeytinyağı/Ayçiçek yağı:3 yk,Sarımsak:3 diş,Baharat:1 tk,Tuz:1 tk",
+    "Patatesleri dilimleyip yağ, baharat, tuz ve ezilmiş sarımsakla karıştır.|Tepsiye dizip 200 derece fırında 40 dakika, ara sıra çevirerek pişir.",
+    "Slice the potatoes and mix with oil, spices, salt and crushed garlic.|Spread on a tray and bake at 200 C for 40 minutes, turning now and then."],
+  ["cacik", "cacık,cacik,tzatziki", "Cacık", "Tzatziki", 10, 3,
+    "Yoğurt:2 sb,Salatalık:2 adet,Sarımsak:1 diş,Nane:1 tk,Zeytinyağı:1 yk,Tuz:1 tk",
+    "Salatalığı rendeleyip suyunu hafifçe sık.|Yoğurt, ezilmiş sarımsak, tuz ve nane ile karıştır.|Üzerine zeytinyağı gezdirip soğuk servis et.",
+    "Grate the cucumber and squeeze out a little juice.|Mix with yogurt, crushed garlic, salt and mint.|Drizzle with olive oil and serve cold."],
+  ["smoothie", "smoothie,milkshake,shake", "Muzlu smoothie", "Banana smoothie", 5, 2,
+    "Muz:2 adet,Süt:1 sb,Yoğurt:3 yk,Bal:1 yk,Yulaf:2 yk",
+    "Tüm malzemeleri blendera koy.|Pürüzsüz olana kadar çekip soğuk servis et.",
+    "Put everything in a blender.|Blend until smooth and serve cold."],
+  ["manti", "mantı,manti,dumpling", "Mantı", "Turkish dumplings", 90, 4,
+    "Un:2 sb,Yumurta:1 adet,Kıyma:150 g,Soğan:1 adet,Yoğurt:1 sb,Sarımsak:1 diş,Salça:1 yk,Tereyağı:2 yk,Tuz:1 tk",
+    "Un, yumurta, tuz ve suyla sert hamur yoğurup ince aç.|Küçük kareler kesip rendelenmiş soğan ve kıymalı harçla doldur.|Fırında kızartıp kaynar suda haşla.|Sarımsaklı yoğurt ve tereyağlı salça sosuyla servis et.",
+    "Knead flour, egg, salt and water into a firm dough and roll thin.|Cut into small squares and fill with onion and minced meat.|Bake until golden, then boil in hot water.|Serve with garlic yogurt and butter-paste sauce."],
+  ["sote", "tavuk sote,sote,stir fry", "Tavuk sote", "Chicken stir-fry", 30, 3,
+    "Tavuk:400 g,Biber:2 adet,Domates:2 adet,Soğan:1 adet,Zeytinyağı/Ayçiçek yağı:2 yk,Tuz:1 tk,Karabiber:1 tk",
+    "Tavuğu küp doğrayıp yağda yüksek ateşte mühürle.|Soğan ve biberi ekleyip 5 dakika kavur.|Domatesi ekle, baharatla ve kapağı kapatıp 10 dakika pişir.",
+    "Dice the chicken and sear in the oil on high heat.|Add the onion and peppers and fry for 5 minutes.|Add tomato, season, cover and cook for 10 minutes."],
+  ["sutlac", "sütlaç,sutlac,rice pudding", "Sütlaç", "Rice pudding", 45, 4,
+    "Süt:1 lt,Pirinç:0.5 sb,Şeker:1 sb,Nişasta:1 yk,Vanilin:1 pk",
+    "Pirinci az suda yumuşayana kadar haşla.|Sütü ve şekeri ekleyip kısık ateşte 20 dakika pişir.|Bir kase sütle açılmış nişastayı ve vanilini ekleyip 5 dakika kaynat.|Kaselere paylaştır, soğuyunca servis et.",
+    "Boil the rice in a little water until soft.|Add milk and sugar and simmer for 20 minutes.|Stir in the starch mixed with cold milk and the vanilla, boil 5 minutes.|Divide into bowls and serve chilled."],
+  ["brownie", "brownie", "Brownie", "Brownie", 40, 8,
+    "Çikolata:200 g,Tereyağı:100 g,Şeker:1 sb,Yumurta:3 adet,Un:1 sb,Kakao:2 yk",
+    "Çikolata ve tereyağını benmaride eritip biraz soğut.|Yumurta ve şekeri çırpıp çikolatalı karışımla birleştir.|Un ve kakaoyu ekleyip 180 derecede 25 dakika pişir.",
+    "Melt the chocolate and butter over a water bath and let cool slightly.|Whisk eggs and sugar and combine with the chocolate mixture.|Fold in flour and cocoa and bake at 180 C for 25 minutes."],
+  ["karniyarik", "karnıyarık,karniyarik", "Karnıyarık", "Stuffed eggplant", 70, 4,
+    "Patlıcan:4 adet,Kıyma:250 g,Soğan:1 adet,Domates:2 adet,Biber:2 adet,Sarımsak:2 diş,Salça:1 yk,Ayçiçek yağı/Zeytinyağı:5 yk",
+    "Patlıcanları alaca soyup yağda kızart.|Kıymayı soğan, sarımsak ve salçayla kavurup iç harcı hazırla.|Patlıcanları yarıp harçla doldur, üzerine domates ve biber koy.|Tepsiye dizip 180 derecede 25 dakika pişir.",
+    "Peel the eggplants in stripes and fry in oil.|Cook the mince with onion, garlic and paste for the filling.|Slit the eggplants, fill them and top with tomato and pepper.|Arrange on a tray and bake at 180 C for 25 minutes."],
+  ["mucver", "mücver,mucver,zucchini fritters", "Mücver", "Zucchini fritters", 35, 3,
+    "Kabak:3 adet,Yumurta:2 adet,Un:4 yk,Beyaz peynir:100 g,Dereotu/Maydanoz:1 dem,Ayçiçek yağı/Zeytinyağı:4 yk,Tuz:1 tk",
+    "Kabakları rendeleyip suyunu iyice sık.|Yumurta, un, ezilmiş peynir, dereotu ve tuzla karıştır.|Kızgın yağda kaşıkla dökerek iki yüzünü kızart.",
+    "Grate the zucchini and squeeze out the water well.|Mix with eggs, flour, crumbled cheese, dill and salt.|Spoon into hot oil and fry both sides until golden."],
 ];
 
-// Ek tarifler: [id, anahtar kelimeler, TR, EN, malzemeler (katalog adlari)]
-[
-  ["omelette", "omlet,omelette,omelet", "Peynirli omlet", "Cheese omelette", "Yumurta,Süt,Tereyağı,Kaşar,Biber"],
-  ["soup", "çorba,corba,soup", "Mercimek çorbası", "Lentil soup", "Mercimek,Soğan,Havuç,Patates,Tereyağı,Limon"],
-  ["meatballs", "köfte,kofte,meatball", "Izgara köfte", "Grilled meatballs", "Kıyma,Soğan,Galeta unu,Yumurta,Maydanoz"],
-  ["pizza", "pizza", "Ev yapımı pizza", "Homemade pizza", "Un,Salça,Kaşar,Sucuk,Zeytinyağı,Mantar"],
-  ["pancake", "krep,pankek,pancake,crepe", "Krep", "Pancakes", "Un,Süt,Yumurta,Şeker,Tereyağı,Bal"],
-  ["fish", "balık,balik,fish,somon,salmon", "Fırında balık", "Baked fish", "Balık,Limon,Zeytinyağı,Marul,Domates"],
-  ["beans", "kuru fasulye,fasulye,beans", "Kuru fasulye", "White bean stew", "Fasulye,Soğan,Salça,Tereyağı,Pirinç"],
-  ["toast", "tost,sandviç,sandvic,sandwich,toast", "Karışık tost", "Toasted sandwich", "Ekmek,Kaşar,Sucuk,Domates,Tereyağı"],
-  ["potato", "fırın patates,firin patates,patates,potato", "Fırın patates", "Roasted potatoes", "Patates,Zeytinyağı,Baharat,Sarımsak"],
-  ["cacik", "cacık,cacik,tzatziki", "Cacık", "Tzatziki", "Yoğurt,Salatalık,Sarımsak,Nane,Zeytinyağı"],
-  ["smoothie", "smoothie,milkshake,shake", "Muzlu smoothie", "Banana smoothie", "Muz,Süt,Yoğurt,Bal,Yulaf"],
-  ["manti", "mantı,manti,dumpling", "Mantı", "Turkish dumplings", "Un,Kıyma,Soğan,Yoğurt,Salça,Tereyağı"],
-  ["sote", "tavuk sote,sote,stir fry,tavuk", "Tavuk sote", "Chicken stir-fry", "Tavuk,Biber,Domates,Soğan,Zeytinyağı"],
-].forEach(([id, keywords, tr, en, items]) => {
-  recipes.push({ id, keywords: keywords.split(","), tr, en, items: items.split(",") });
-});
+const unitNames = {
+  adet: ["adet", "pcs"], yk: ["yemek kaşığı", "tbsp"], tk: ["çay kaşığı", "tsp"], sb: ["su bardağı", "cup"],
+  g: ["g", "g"], lt: ["litre", "L"], diş: ["diş", "cloves"], dem: ["demet", "bunch"], pk: ["paket", "pack"],
+  tutam: ["tutam", "pinch"], dilim: ["dilim", "slices"],
+};
+
+const recipes = recipeData.map(([id, keywords, tr, en, minutes, servings, ingredients, stepsTr, stepsEn]) => ({
+  id,
+  tr,
+  en,
+  minutes,
+  servings,
+  keywords: keywords.split(","),
+  items: ingredients.split(",").map((entry) => {
+    const [names, amount] = entry.split(":");
+    return { alts: names.split("/"), amount };
+  }),
+  steps: { tr: stepsTr.split("|"), en: stepsEn.split("|") },
+}));
 
 /* ============ DURUM ============ */
 function readStored(key, fallback, allowed) {
@@ -321,6 +431,7 @@ let state = {
   view: readStored("eksikSepetView", "home", views),
   categoryOpen: false,
   aiMessage: "",
+  homeNote: "",
   pending: null,
   mode: readStored("eksikSepetMode", "light", modes),
   accent: readStored("eksikSepetAccent", "green", accents.map((accent) => accent.id)),
@@ -563,6 +674,10 @@ function applyTranslations() {
   aiSend.setAttribute("aria-label", t("aiButton"));
   micButton.title = t("micTitle");
   micButton.setAttribute("aria-label", t("micTitle"));
+  scanFab.title = t("scanNav");
+  scanFab.setAttribute("aria-label", t("scanNav"));
+  recipeCam.title = t("recipeCam");
+  recipeCam.setAttribute("aria-label", t("recipeCam"));
   resetButton.title = t("resetTitle");
   resetButton.setAttribute("aria-label", t("resetTitle"));
   settingsClose.setAttribute("aria-label", t("close"));
@@ -678,6 +793,7 @@ function renderHome() {
   const items = dayItems();
   const done = items.filter((item) => item.done).length;
 
+  homeNote.textContent = state.homeNote || t("homeMicHint");
   homeDay.textContent = activeDayName();
   homeDate.textContent = formatDate(dateForDay(state.activeDay));
   homeToday.classList.toggle("hidden", state.activeDay !== todayDayId());
@@ -700,7 +816,7 @@ function renderHome() {
         renderHome();
       });
       const copy = makeElement("div", "preview-copy");
-      copy.appendChild(makeElement("strong", "", item.name));
+      copy.appendChild(makeElement("strong", "", displayName(item)));
       copy.appendChild(makeElement("small", "", item.category));
       row.appendChild(check);
       row.appendChild(copy);
@@ -712,9 +828,54 @@ function renderHome() {
   }
 
   homeCategories.innerHTML = "";
-  categories.forEach((category) => homeCategories.appendChild(buildCategoryButton(category, true)));
+  categories.slice(0, 9).forEach((category) => homeCategories.appendChild(buildCategoryButton(category, true)));
 
   buildQuickRecipes(homeQuickRecipes);
+}
+
+function displayName(item) {
+  if (!item.qty) return item.name;
+  return item.unit === "kg" ? `${item.name} ${item.qty} kg` : `${item.qty} ${item.name}`;
+}
+
+// adet: 1'er, kg: 0.5'er artar; en alt degerin altina inince miktar silinir
+function stepQty(item, direction) {
+  const step = item.unit === "kg" ? 0.5 : 1;
+  const next = Math.round(((item.qty || 0) + direction * step) * 10) / 10;
+  item.qty = next < step ? null : next;
+  if (!item.unit) item.unit = "adet";
+}
+
+function buildQtyRow(item) {
+  const row = makeElement("div", "qty-row");
+  const units = makeElement("div", "unit-toggle");
+  ["adet", "kg"].forEach((unit) => {
+    const button = makeElement("button", (item.unit || "adet") === unit ? "active" : "", unit === "adet" ? t("unitPiece") : "kg");
+    button.type = "button";
+    button.addEventListener("click", () => {
+      item.unit = unit;
+      if (unit === "adet" && item.qty) item.qty = Math.max(1, Math.round(item.qty));
+      saveState();
+      renderList();
+    });
+    units.appendChild(button);
+  });
+  const stepper = makeElement("div", "stepper");
+  const minus = makeElement("button", "", "−");
+  const plus = makeElement("button", "", "+");
+  const value = makeElement("span", "", item.qty ? String(item.qty) : "—");
+  [[minus, -1], [plus, 1]].forEach(([button, direction]) => {
+    button.type = "button";
+    button.setAttribute("aria-label", `${item.name} ${direction > 0 ? "+" : "−"}`);
+    button.addEventListener("click", () => {
+      stepQty(item, direction);
+      saveState();
+      renderList();
+    });
+  });
+  stepper.append(minus, value, plus);
+  row.append(units, stepper);
+  return row;
 }
 
 function renderList() {
@@ -745,6 +906,8 @@ function renderList() {
     });
 
     const copy = makeElement("div", "item-copy");
+    const main = makeElement("div", "item-main");
+    if (item.qty && item.unit !== "kg") main.appendChild(makeElement("span", "qty-badge", String(item.qty)));
     const nameField = makeElement("input", "item-name");
     nameField.value = item.name;
     nameField.setAttribute("aria-label", item.name);
@@ -752,8 +915,11 @@ function renderList() {
       item.name = nameField.value;
       saveState();
     });
-    copy.appendChild(nameField);
+    main.appendChild(nameField);
+    if (item.qty && item.unit === "kg") main.appendChild(makeElement("span", "qty-badge kg", `${item.qty} kg`));
+    copy.appendChild(main);
     copy.appendChild(makeElement("small", "", item.category));
+    copy.appendChild(buildQtyRow(item));
 
     const remove = makeElement("button", "delete-button", "x");
     remove.type = "button";
@@ -772,6 +938,17 @@ function renderList() {
   });
 }
 
+function makeProductButton(product, category, current) {
+  const label = itemLabel(product);
+  const selected = current.includes(normalize(product.tr)) || current.includes(normalize(product.en));
+  const button = makeElement("button", selected ? "selected" : "");
+  button.type = "button";
+  button.appendChild(makeElement("span", "pname", label));
+  if (selected) button.appendChild(makeElement("small", "", `✓ ${t("selectedMark")}`));
+  button.addEventListener("click", () => (selected ? removeProduct(product) : addItem(label, category[state.lang])));
+  return button;
+}
+
 function renderCategoryView() {
   categoryGridSection.classList.toggle("hidden", state.categoryOpen);
   productSection.classList.toggle("hidden", !state.categoryOpen);
@@ -787,19 +964,24 @@ function renderCategoryView() {
   const current = dayItems().map((item) => normalize(item.name));
 
   categoryLabel.textContent = activeCategoryName();
-  productHint.textContent = `${tf("addingTo", { day: activeDayName() })} ${t("tapHint")}`;
+  productHint.textContent = `${tf("addingTo", { day: activeDayName() })}. ${t("tapHint")}`;
   productGrid.innerHTML = "";
 
-  category.products.forEach((product) => {
-    const label = itemLabel(product);
-    const selected = current.includes(normalize(product.tr)) || current.includes(normalize(product.en));
-    const button = makeElement("button", selected ? "selected" : "");
-    button.type = "button";
-    button.appendChild(makeElement("span", "pname", label));
-    if (selected) button.appendChild(makeElement("small", "", `✓ ${t("selectedMark")}`));
-    button.addEventListener("click", () => (selected ? removeProduct(product) : addItem(label, category[state.lang])));
-    productGrid.appendChild(button);
-  });
+  if (category.products.some((product) => product.group)) {
+    // Sebze-Meyve: sol sutun sebze, sag sutun meyve
+    productGrid.className = "produce-split";
+    ["veg", "fruit"].forEach((group) => {
+      const column = makeElement("div", "produce-col");
+      column.appendChild(makeElement("h3", "", t(group === "veg" ? "groupVeg" : "groupFruit")));
+      category.products
+        .filter((product) => product.group === group)
+        .forEach((product) => column.appendChild(makeProductButton(product, category, current)));
+      productGrid.appendChild(column);
+    });
+  } else {
+    productGrid.className = "product-grid";
+    category.products.forEach((product) => productGrid.appendChild(makeProductButton(product, category, current)));
+  }
 }
 
 function findRecipe(input) {
@@ -824,39 +1006,63 @@ function buildQuickRecipes(container, limit = 6) {
   });
 }
 
+function recipeStatus(recipe, day = state.activeDay) {
+  const current = state.items.filter((item) => item.day === day);
+  const owned = [];
+  const missing = [];
+  recipe.items.forEach((ingredient) => {
+    const has = ingredient.alts.some((alt) => current.some((listItem) => itemMatchesIngredient(listItem, alt)));
+    (has ? owned : missing).push(ingredient);
+  });
+  return { owned, missing };
+}
+
+const ingredientName = (ingredient) => ingredient.alts.map(ingredientLabel).join(" / ");
+const spokenName = (ingredient) => ingredient.alts.slice(0, 2).map(ingredientLabel).join(state.lang === "tr" ? " ya da " : " or ");
+
+function amountLabel(amount) {
+  const [count, unit] = amount.split(" ");
+  const names = unitNames[unit] || [unit, unit];
+  return `${count} ${names[state.lang === "en" ? 1 : 0]}`;
+}
+
 function renderAi(recipe = null) {
   if (state.aiMessage && !recipe) {
     aiPanel.innerHTML = `<p class="ai-message">${esc(state.aiMessage)}</p>`;
     return;
   }
-  const selectedRecipe = recipe || findRecipe(aiInput.value || "breakfast");
-  const currentItems = dayItems();
-  const missing = selectedRecipe.items.filter((item) => !currentItems.some((listItem) => itemMatchesIngredient(listItem, item)));
-  const owned = selectedRecipe.items.filter((item) => currentItems.some((listItem) => itemMatchesIngredient(listItem, item)));
-
   if (!aiInput.value.trim() && dayItems().length === 0 && !recipe) {
     aiPanel.innerHTML = `<p>${t("aiEmpty")}</p>`;
     return;
   }
 
-  const missingButtons = missing
-    .map((item) => `<button type="button" data-suggestion="${item}">+ ${ingredientLabel(item)}</button>`)
+  const selectedRecipe = recipe || findRecipe(aiInput.value || "breakfast");
+  const { owned, missing } = recipeStatus(selectedRecipe);
+  const chips = missing
+    .flatMap((ingredient) => ingredient.alts)
+    .map((alt) => `<button type="button" data-suggestion="${esc(alt)}">+ ${esc(ingredientLabel(alt))}</button>`)
     .join("");
 
   aiPanel.innerHTML = `
     ${state.aiMessage ? `<p class="ai-message">${esc(state.aiMessage)}</p>` : ""}
-    <h3>${selectedRecipe[state.lang]}</h3>
-    <p>${tf("aiCompared", { day: activeDayName() })}</p>
+    <h3>${esc(selectedRecipe[state.lang])}</h3>
+    <p class="recipe-meta">${selectedRecipe.minutes} ${t("minutes")} · ${selectedRecipe.servings} ${t("servings")}</p>
     <div class="ai-summary">
       <strong>${t("ownedTitle")}</strong>
-      <span>${owned.length ? owned.map(ingredientLabel).join(", ") : t("noOwned")}</span>
+      <span>${owned.length ? owned.map((ingredient) => esc(ingredientName(ingredient))).join(", ") : t("noOwned")}</span>
     </div>
     <div class="ai-summary">
       <strong>${t("missingTitle")}</strong>
-      <span>${missing.length ? missing.map(ingredientLabel).join(", ") : t("complete")}</span>
+      <span>${missing.length ? missing.map((ingredient) => esc(ingredientName(ingredient))).join(", ") : t("complete")}</span>
     </div>
     ${missing.length ? `<button class="add-all-button" type="button" id="addAllMissing">${t("addAll")}</button>` : ""}
-    <div class="suggestion-chips">${missingButtons}</div>
+    <div class="suggestion-chips">${chips}</div>
+    <h4>${t("ingredientsTitle")}</h4>
+    <ul class="recipe-list">
+      ${selectedRecipe.items.map((ingredient) => `<li><span>${esc(ingredientName(ingredient))}</span><b>${esc(amountLabel(ingredient.amount))}</b></li>`).join("")}
+    </ul>
+    <h4>${t("stepsTitle")}</h4>
+    <ol class="recipe-steps">${selectedRecipe.steps[state.lang].map((step) => `<li>${esc(step)}</li>`).join("")}</ol>
   `;
 
   aiPanel.querySelectorAll("[data-suggestion]").forEach((button) => {
@@ -866,7 +1072,8 @@ function renderAi(recipe = null) {
   const addAllButton = $("#addAllMissing");
   if (addAllButton) {
     addAllButton.addEventListener("click", () => {
-      missing.forEach((item) => addItem(ingredientLabel(item), t("aiCategory")));
+      missing.forEach((ingredient) => addItem(ingredientLabel(ingredient.alts[0]), t("aiCategory"), state.activeDay, true));
+      renderAll();
     });
   }
 }
@@ -912,8 +1119,11 @@ function speak(text) {
   window.speechSynthesis.speak(utterance);
 }
 
+let commandTarget = "ai";
+
 function finish(message, voice) {
-  state.aiMessage = message;
+  if (commandTarget === "home") state.homeNote = message;
+  else state.aiMessage = message;
   if (voice) speak(message);
   saveState();
   renderAll();
@@ -937,14 +1147,45 @@ function findProducts(text) {
     const pattern =
       base.length <= 3
         ? new RegExp(`(^|[^a-z0-9])${reSafe(base)}[a-z]{0,2}(?![a-z0-9])`)
-        : new RegExp(`(^|[^a-z0-9])${reSafe(base)}`);
+        : new RegExp(`(^|[^a-z0-9])${reSafe(base)}[a-z0-9]*`);
     if (pattern.test(rest) && !found.some((entry) => entry.product === product)) {
       found.push({ product, category });
-      rest = rest.replace(pattern, "$1 ");
+      // eslesen kismi ayni uzunlukta bosluga cevir (konumlar korunur)
+      rest = rest.replace(pattern, (match, before) => before + " ".repeat(match.length - before.length));
     }
   });
+  found.rest = rest;
   return found;
 }
+
+// Katalogda eslesmeyen kelimeleri (nutella gibi) ardisik gruplar halinde dondurur
+function leftoverPhrases(text, rest) {
+  const skip = new Set(
+    ("ve ile and ekle ekler misin listeye lutfen please add to my list the bana icin for lazim gerek bitti kalmadi eksik koy al alsana sil cikar yarin bugun tomorrow today need buy put " +
+      days.map((day) => `${normalize(day.tr)} ${normalize(day.en)}`).join(" ")).split(" ")
+  );
+  const phrases = [];
+  let current = [];
+  const flush = () => {
+    if (current.length) phrases.push(current.join(" "));
+    current = [];
+  };
+  const pattern = /\S+/g;
+  let match;
+  while ((match = pattern.exec(text))) {
+    const token = match[0];
+    const masked = rest.slice(match.index + 1, match.index + 1 + token.length);
+    const word = token.replace(/[.,;:!?]+$/, "");
+    const letters = (word.match(/\p{L}/gu) || []).length;
+    if (masked.trim().length === token.length && letters >= 3 && !skip.has(normalize(word))) current.push(word);
+    else flush();
+    if (/[,;]$/.test(token)) flush();
+  }
+  flush();
+  return phrases;
+}
+
+const capitalize = (text) => text.charAt(0).toLocaleUpperCase(state.lang) + text.slice(1);
 
 function detectDay(text) {
   const folded = normalize(text);
@@ -957,7 +1198,8 @@ function detectDay(text) {
 }
 
 // Yazilan veya konusulan komutu anlar: urun ekle/cikar, tarif sor, eksikleri onayla
-function processCommand(text, voice) {
+function processCommand(text, voice, listMode = false) {
+  commandTarget = listMode ? "home" : "ai";
   const clean = text.trim();
   if (!clean) return;
   const folded = normalize(clean);
@@ -968,10 +1210,11 @@ function processCommand(text, voice) {
   const wantsAdd = /ekle|koy|lazim|gerek|bitti|kalmadi|eksik|alsana|add|need|buy|put|ran out|out of/.test(folded);
   const wantsRecipe = /tarif|yapmak|yapayim|yapsam|pisir|recipe|make|cook|how to/.test(folded);
   const recipe = recipes.find((item) => item.keywords.some((keyword) => folded.includes(normalize(keyword))));
-  state.aiMessage = "";
+  if (listMode) state.homeNote = "";
+  else state.aiMessage = "";
 
   // Onay: "evet / ekle / yes" -> bekleyen eksikleri ekle
-  if (state.pending && !products.length && !recipe && /(^|\s)(evet|ekle|tamam|olur|yes|add|ok|okay|sure)(\s|$)/.test(folded)) {
+  if (!listMode && state.pending && !products.length && !recipe && /(^|\s)(evet|ekle|tamam|olur|yes|add|ok|okay|sure)(\s|$)/.test(folded)) {
     const { names, day: pendingDay } = state.pending;
     state.pending = null;
     names.forEach((name) => addItem(ingredientLabel(name), t("aiCategory"), pendingDay, true));
@@ -992,13 +1235,12 @@ function processCommand(text, voice) {
     return finish(removed.length ? tf("vRemoved", { items: removed.join(", "), day: dayName }) : t("vNotFound"), voice);
   }
 
-  if (recipe && (wantsRecipe || (!wantsAdd && products.length <= 1))) {
+  if (recipe && !listMode && (wantsRecipe || (!wantsAdd && products.length <= 1))) {
     state.activeDay = day;
-    const current = state.items.filter((item) => item.day === day);
-    const missing = recipe.items.filter((item) => !current.some((listItem) => itemMatchesIngredient(listItem, item)));
-    state.pending = missing.length ? { names: missing, day } : null;
+    const { missing } = recipeStatus(recipe, day);
+    state.pending = missing.length ? { names: missing.map((ingredient) => ingredient.alts[0]), day } : null;
     const message = missing.length
-      ? tf("vRecipe", { recipe: recipe[state.lang], missing: missing.map(ingredientLabel).join(", ") })
+      ? tf("vRecipe", { recipe: recipe[state.lang], missing: missing.map(spokenName).join(", ") })
       : tf("vRecipeDone", { recipe: recipe[state.lang] });
     state.aiMessage = message;
     if (voice) speak(message);
@@ -1007,7 +1249,7 @@ function processCommand(text, voice) {
     renderAi(recipe);
     return;
   }
-  if (wantsRecipe && !recipe) return finish(t("vNoRecipe"), voice);
+  if (wantsRecipe && !recipe && !listMode) return finish(t("vNoRecipe"), voice);
 
   if (products.length) {
     const added = [];
@@ -1020,6 +1262,14 @@ function processCommand(text, voice) {
         added.push(product[state.lang]);
       }
     });
+    if (listMode) {
+      leftoverPhrases(clean, products.rest).forEach((phrase) => {
+        const name = capitalize(phrase);
+        if (state.items.some((item) => item.day === day && normalize(item.name) === normalize(name))) return;
+        state.items.push({ name, category: t("manualCategory"), day, done: false });
+        added.push(name);
+      });
+    }
     state.activeDay = day;
     const parts = [];
     if (added.length) parts.push(tf("vAdded", { items: added.join(", "), day: dayName }));
@@ -1028,19 +1278,9 @@ function processCommand(text, voice) {
   }
 
   // Katalogda olmayan urunler: "nutella ekle" gibi
-  if (wantsAdd) {
-    const dayWords = days
-      .flatMap((item) => [item.tr, item.en])
-      .sort((a, b) => b.length - a.length)
-      .join("|");
-    const noise = new RegExp(`ekler misin|ekle|listeye|lütfen|lutfen|bana|alsana|please|add|to my list|to the list|need|yarın|yarin|bugün|bugun|tomorrow|today|${dayWords}|için|icin|for`, "gi");
-    const custom = clean
-      .replace(noise, " ")
-      .split(/,|\sve\s|\sand\s/i)
-      .map((part) => part.replace(/\s+/g, " ").trim())
-      .filter((part) => part.length > 1);
-    if (custom.length) {
-      const names = custom.map((part) => part.charAt(0).toLocaleUpperCase(state.lang) + part.slice(1));
+  if (wantsAdd || listMode) {
+    const names = leftoverPhrases(clean, ` ${normalize(clean)} `).map(capitalize);
+    if (names.length) {
       names.forEach((name) => addItem(name, t("manualCategory"), day, true));
       state.activeDay = day;
       return finish(tf("vAdded", { items: names.join(", "), day: dayName }), voice);
@@ -1049,12 +1289,17 @@ function processCommand(text, voice) {
   finish(t("vNothing"), voice);
 }
 
-function startListening() {
-  if (!SpeechRecognitionApi) {
-    state.aiMessage = t("micUnsupported");
-    renderAi();
-    return;
-  }
+function startListening(button, mode) {
+  const target = (message) => {
+    if (mode === "list") {
+      state.homeNote = message;
+      renderHome();
+    } else {
+      state.aiMessage = message;
+      renderAi();
+    }
+  };
+  if (!SpeechRecognitionApi) return target(t("micUnsupported"));
   if (listening && recognition) {
     recognition.stop();
     return;
@@ -1067,34 +1312,279 @@ function startListening() {
   let finalText = "";
   recognition.onstart = () => {
     listening = true;
-    micButton.classList.add("listening");
-    aiInput.placeholder = t("micListening");
+    button.classList.add("listening");
+    if (mode === "list") homeNote.textContent = t("micListening");
+    else aiInput.placeholder = t("micListening");
   };
   recognition.onresult = (event) => {
     let text = "";
     for (let i = 0; i < event.results.length; i += 1) text += event.results[i][0].transcript;
     finalText = text;
-    aiInput.value = text;
-    updateComposerHeight();
+    if (mode === "list") {
+      homeNote.textContent = text;
+    } else {
+      aiInput.value = text;
+      updateComposerHeight();
+    }
   };
   recognition.onerror = (event) => {
-    state.aiMessage = ["not-allowed", "service-not-allowed"].includes(event.error) ? t("micDenied") : t("micError");
-    renderAi();
+    target(["not-allowed", "service-not-allowed"].includes(event.error) ? t("micDenied") : t("micError"));
   };
   recognition.onend = () => {
     listening = false;
-    micButton.classList.remove("listening");
+    button.classList.remove("listening");
     aiInput.placeholder = t("aiPlaceholder");
     if (finalText.trim()) {
-      processCommand(finalText, true);
-      aiInput.value = "";
-      updateComposerHeight();
+      processCommand(finalText, true, mode === "list");
+      if (mode !== "list") {
+        aiInput.value = "";
+        updateComposerHeight();
+      }
     }
   };
   recognition.start();
 }
 
-micButton.addEventListener("click", startListening);
+const homeMic = $("#homeMic");
+const homeNote = $("#homeNote");
+micButton.addEventListener("click", () => startListening(micButton, "ai"));
+homeMic.addEventListener("click", () => startListening(homeMic, "list"));
+
+/* ============ KAMERA: LISTE FOTOGRAFI VE TARIF FOTOGRAFI ============ */
+const scanFab = $("#scanFab");
+const scanInput = $("#scanInput");
+const recipeCam = $("#recipeCam");
+const recipeScanInput = $("#recipeScanInput");
+const scanBackdrop = $("#scanBackdrop");
+const scanTitleEl = $("#scanTitle");
+const scanStatus = $("#scanStatus");
+const scanProgress = $("#scanProgress");
+const scanResult = $("#scanResult");
+const scanActions = $("#scanActions");
+const scanUndo = $("#scanUndo");
+
+// Yazi okuma (Tesseract.js) ilk kullanimda internetten yuklenir
+const TESS = Object.assign(
+  {
+    script: "https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js",
+    worker: "https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/worker.min.js",
+    core: "https://cdn.jsdelivr.net/npm/tesseract.js-core@5.1.1",
+    lang: (code) => `https://cdn.jsdelivr.net/npm/@tesseract.js-data/${code}@1.0.0/4.0.0_best_int`,
+  },
+  window.TESS_OVERRIDE || {}
+);
+const ocrWorkers = {};
+let ocrLogger = null;
+let scanToken = 0;
+let lastScanItems = [];
+
+function loadScript(src) {
+  return new Promise((resolve, reject) => {
+    const script = document.createElement("script");
+    script.src = src;
+    script.onload = resolve;
+    script.onerror = () => reject(new Error("script"));
+    document.head.appendChild(script);
+  });
+}
+
+async function getOcrWorker(code) {
+  if (!window.Tesseract) await loadScript(TESS.script);
+  if (!ocrWorkers[code]) {
+    ocrWorkers[code] = await window.Tesseract.createWorker(code, 1, {
+      workerPath: TESS.worker,
+      corePath: TESS.core,
+      langPath: TESS.lang(code),
+      logger: (message) => ocrLogger && ocrLogger(message),
+    });
+  }
+  return ocrWorkers[code];
+}
+
+async function prepareImage(file) {
+  const bitmap = await createImageBitmap(file);
+  const scale = Math.min(1, 1800 / Math.max(bitmap.width, bitmap.height));
+  const canvas = document.createElement("canvas");
+  canvas.width = Math.round(bitmap.width * scale);
+  canvas.height = Math.round(bitmap.height * scale);
+  const context = canvas.getContext("2d");
+  context.filter = "grayscale(1) contrast(1.35)";
+  context.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+  return canvas;
+}
+
+function setScan(status, progress) {
+  scanStatus.textContent = status;
+  scanProgress.style.width = `${Math.round(progress * 100)}%`;
+}
+
+function openScan(title) {
+  scanTitleEl.textContent = title;
+  scanResult.innerHTML = "";
+  scanActions.classList.add("hidden");
+  setScan(t("scanLoading"), 0);
+  ocrLogger = (message) => {
+    if (typeof message.progress !== "number") return;
+    setScan(/recogniz/.test(message.status) ? t("scanReading") : t("scanLoading"), message.progress);
+  };
+  scanBackdrop.classList.remove("hidden");
+  document.body.classList.add("no-scroll");
+}
+
+function closeScan() {
+  scanToken += 1;
+  scanBackdrop.classList.add("hidden");
+  document.body.classList.remove("no-scroll");
+}
+
+async function readImage(file) {
+  const worker = await getOcrWorker(state.lang === "en" ? "eng" : "tur");
+  const canvas = await prepareImage(file);
+  const result = await worker.recognize(canvas);
+  return result.data.text || "";
+}
+
+// "2 kg domates", "3 yumurta", "Sut 2" gibi satirlari ayirir
+function parseListLine(raw) {
+  let line = raw.replace(/^[\s\-–—•*·|\\\[\]()☐□✓✔☑]+/, "").replace(/^\d+[.)]\s+/, "").replace(/[\s|]+$/, "").trim();
+  let qty = null;
+  let unit = "";
+  let match = line.match(/^(\d+(?:[.,]\d+)?)\s*(kg|kilo|adet|tane|x)?\s+(\S.*)$/i);
+  if (match) {
+    qty = match[1];
+    unit = match[2] || "";
+    line = match[3];
+  } else if ((match = line.match(/^(.*\S)\s+(\d+(?:[.,]\d+)?)\s*(kg|kilo|adet|tane|x)?$/i))) {
+    line = match[1];
+    qty = match[2];
+    unit = match[3] || "";
+  }
+  line = line.replace(/[.,;:!?]+$/, "").trim();
+  const value = qty ? parseFloat(String(qty).replace(",", ".")) : null;
+  return { name: line, qty: value > 0 && value <= 99 ? value : null, unit: /^(kg|kilo)$/i.test(unit) ? "kg" : "adet" };
+}
+
+function looksLikeWord(line) {
+  const letters = (line.match(/[a-zçğıöşüâîû]/gi) || []).length;
+  return letters >= 3 && letters / line.length >= 0.6 && line.length <= 40 && !/^(alisveris|market|shopping|grocery|liste|list)/.test(normalize(line));
+}
+
+function importLines(text) {
+  const added = [];
+  text.split(/\r?\n/).forEach((raw) => {
+    const { name, qty, unit } = parseListLine(raw);
+    if (!name) return;
+    const found = findProducts(name);
+    const entries = found.length
+      ? found.map(({ product, category }) => ({ name: product[state.lang], category: category[state.lang], match: product }))
+      : looksLikeWord(name)
+        ? [{ name: name.charAt(0).toLocaleUpperCase(state.lang) + name.slice(1), category: t("manualCategory"), match: null }]
+        : [];
+    entries.forEach((entry) => {
+      const exists = entry.match
+        ? hasProduct(state.activeDay, entry.match)
+        : state.items.some((item) => item.day === state.activeDay && normalize(item.name) === normalize(entry.name));
+      if (exists || added.some((item) => normalize(item.name) === normalize(entry.name))) return;
+      const item = { name: entry.name, category: entry.category, day: state.activeDay, done: false };
+      if (qty && entries.length === 1) {
+        item.qty = qty;
+        item.unit = unit;
+      }
+      state.items.push(item);
+      added.push(item);
+    });
+  });
+  saveState();
+  return added;
+}
+
+async function scanList(file) {
+  scanToken += 1;
+  const token = scanToken;
+  openScan(t("scanTitle"));
+  try {
+    const text = await readImage(file);
+    if (token !== scanToken) return;
+    const added = importLines(text);
+    lastScanItems = added;
+    scanActions.classList.remove("hidden");
+    scanUndo.classList.toggle("hidden", !added.length);
+    if (!added.length) return setScan(t("scanNothing"), 1);
+    setScan(tf("scanAdded", { n: added.length, day: activeDayName() }), 1);
+    added.forEach((item) => scanResult.appendChild(makeElement("li", "", displayName(item))));
+    renderAll();
+  } catch (error) {
+    if (token !== scanToken) return;
+    setScan(t("scanFail"), 0);
+    scanActions.classList.remove("hidden");
+    scanUndo.classList.add("hidden");
+  }
+}
+
+async function scanRecipe(file) {
+  scanToken += 1;
+  const token = scanToken;
+  openScan(t("recipeScanTitle"));
+  try {
+    const text = normalize(await readImage(file));
+    if (token !== scanToken) return;
+    const recipe = recipes.find((item) => item.keywords.some((keyword) => text.includes(normalize(keyword))));
+    closeScan();
+    state.aiMessage = recipe ? tf("recipeScanFound", { recipe: recipe[state.lang] }) : t("recipeScanNone");
+    if (state.view !== "ai") goTo("ai");
+    else renderAll();
+    if (recipe) renderAi(recipe);
+  } catch (error) {
+    if (token !== scanToken) return;
+    setScan(t("scanFail"), 0);
+    scanActions.classList.remove("hidden");
+    scanUndo.classList.add("hidden");
+  }
+}
+
+// scanInput = kamera (capture), recipeScanInput = galeri
+const pickBackdrop = $("#pickBackdrop");
+let pickTarget = "list";
+const openPick = (target) => {
+  pickTarget = target;
+  pickBackdrop.classList.remove("hidden");
+};
+const closePick = () => pickBackdrop.classList.add("hidden");
+scanFab.addEventListener("click", () => openPick("list"));
+recipeCam.addEventListener("click", () => openPick("recipe"));
+$("#pickCamera").addEventListener("click", () => {
+  closePick();
+  scanInput.click();
+});
+$("#pickGallery").addEventListener("click", () => {
+  closePick();
+  recipeScanInput.click();
+});
+$("#pickClose").addEventListener("click", closePick);
+pickBackdrop.addEventListener("click", (event) => {
+  if (event.target === pickBackdrop) closePick();
+});
+[scanInput, recipeScanInput].forEach((input) =>
+  input.addEventListener("change", () => {
+    const file = input.files[0];
+    input.value = "";
+    if (!file) return;
+    if (pickTarget === "recipe") scanRecipe(file);
+    else scanList(file);
+  })
+);
+$("#scanClose").addEventListener("click", closeScan);
+$("#scanDone").addEventListener("click", closeScan);
+scanBackdrop.addEventListener("click", (event) => {
+  if (event.target === scanBackdrop) closeScan();
+});
+scanUndo.addEventListener("click", () => {
+  state.items = state.items.filter((item) => !lastScanItems.includes(item));
+  lastScanItems = [];
+  saveState();
+  closeScan();
+  renderAll();
+});
 
 /* ============ OLAYLAR ============ */
 languageSwitches.forEach((switcher) => {
