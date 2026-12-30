@@ -86,3 +86,10 @@ Bu prototip onaylaninca React Native + TypeScript mobil uygulama iskeletine geci
 - Her kategoride en az 10 urun var; baharat 21, icecek 14, konserve 15, bakliyat 16 urun
 - Ana sayfada ilk 9 kategori gorunur, "Tumunu gor" ile 20'si de acilir
 - Foto butonlari (alt menu kamerasi ve AI kamerasi) once "Kamerayla cek / Galeriden sec" secimi sunar
+
+## Kamera okuma iyilestirmesi
+
+- Kamera fotografinda once kagit bulunup kirpilir (arkadaki alakasiz yazilar okunmaz), egim duzeltilir ve golge/isik farkina dayanikli sekilde yerel esikleme yapilir
+- Satir bazinda okuma guveni olculur; dusuk guvenli satirlar atilir
+- Katalogdaki urunlerle eslesen satirlar otomatik eklenir; katalogda olmayan ama net okunan satirlar "dokunarak ekle" onerisi olarak sunulur, kendiliginden listeye yazilmaz
+- Birim yazilmamis tek basina rakamlar yuksek guvende miktar sayilir

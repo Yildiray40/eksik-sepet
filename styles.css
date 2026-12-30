@@ -1311,3 +1311,13 @@ h3 {
 .pick-actions .ghost-button {
   margin-top: 0;
 }
+
+.scan-suggest {
+  margin-bottom: 14px;
+}
+
+.scan-result {
+  max-height: 30vh;
+  max-height: 30dvh;
+  overflow-y: auto;
+}

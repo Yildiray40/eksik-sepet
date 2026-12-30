@@ -88,6 +88,8 @@ const translations = {
     scanUndo: "Geri al",
     scanDone: "Tamam",
     scanNav: "Liste fotoğrafı çek",
+    scanSuggestTitle: "Okundu ama katalogda yok, eklemek için dokun:",
+    scanNoMatch: "Katalogdaki ürünlerle eşleşen satır bulunamadı.",
     pickTitle: "Fotoğraf ekle",
     pickCamera: "Kamerayla çek",
     pickGallery: "Galeriden seç",
@@ -195,6 +197,8 @@ const translations = {
     scanUndo: "Undo",
     scanDone: "Done",
     scanNav: "Photograph a list",
+    scanSuggestTitle: "Read but not in the catalog, tap to add:",
+    scanNoMatch: "No lines matched the catalog products.",
     pickTitle: "Add a photo",
     pickCamera: "Take a photo",
     pickGallery: "Choose from gallery",
@@ -1362,6 +1366,8 @@ const scanProgress = $("#scanProgress");
 const scanResult = $("#scanResult");
 const scanActions = $("#scanActions");
 const scanUndo = $("#scanUndo");
+const scanSuggest = $("#scanSuggest");
+const scanSuggestTitle = $("#scanSuggestTitle");
 
 // Yazi okuma (Tesseract.js) ilk kullanimda internetten yuklenir
 const TESS = Object.assign(
@@ -1401,15 +1407,218 @@ async function getOcrWorker(code) {
   return ocrWorkers[code];
 }
 
-async function prepareImage(file) {
-  const bitmap = await createImageBitmap(file);
-  const scale = Math.min(1, 1800 / Math.max(bitmap.width, bitmap.height));
-  const canvas = document.createElement("canvas");
+async function loadBitmap(file) {
+  try {
+    return await createImageBitmap(file, { imageOrientation: "from-image" });
+  } catch (error) {
+    return createImageBitmap(file);
+  }
+}
+
+// Fotografta en buyuk parlak alani (kagit) bulur; arkadaki alakasiz yazilari disarida birakir
+function findPaperBox(canvas) {
+  const scale = 480 / Math.max(canvas.width, canvas.height);
+  const w = Math.max(8, Math.round(canvas.width * scale));
+  const h = Math.max(8, Math.round(canvas.height * scale));
+  const small = document.createElement("canvas");
+  small.width = w;
+  small.height = h;
+  const context = small.getContext("2d");
+  context.drawImage(canvas, 0, 0, w, h);
+  const data = context.getImageData(0, 0, w, h).data;
+  const gray = new Uint8Array(w * h);
+  const histogram = new Array(256).fill(0);
+  for (let i = 0, p = 0; i < data.length; i += 4, p += 1) {
+    const value = ((data[i] * 299 + data[i + 1] * 587 + data[i + 2] * 114) / 1000) | 0;
+    gray[p] = value;
+    histogram[value] += 1;
+  }
+  // Otsu esigi
+  const total = w * h;
+  let sumAll = 0;
+  for (let i = 0; i < 256; i += 1) sumAll += i * histogram[i];
+  let sumB = 0;
+  let weightB = 0;
+  let bestVariance = 0;
+  let threshold = 128;
+  for (let i = 0; i < 256; i += 1) {
+    weightB += histogram[i];
+    if (!weightB) continue;
+    const weightF = total - weightB;
+    if (!weightF) break;
+    sumB += i * histogram[i];
+    const meanB = sumB / weightB;
+    const meanF = (sumAll - sumB) / weightF;
+    const variance = weightB * weightF * (meanB - meanF) * (meanB - meanF);
+    if (variance > bestVariance) {
+      bestVariance = variance;
+      threshold = i;
+    }
+  }
+  // en buyuk parlak bilesen
+  const seen = new Uint8Array(w * h);
+  const stack = [];
+  let bestBox = null;
+  let bestSize = 0;
+  for (let start = 0; start < w * h; start += 1) {
+    if (seen[start] || gray[start] <= threshold) continue;
+    let size = 0;
+    let x0 = w;
+    let y0 = h;
+    let x1 = 0;
+    let y1 = 0;
+    stack.push(start);
+    seen[start] = 1;
+    while (stack.length) {
+      const p = stack.pop();
+      const x = p % w;
+      const y = (p / w) | 0;
+      size += 1;
+      if (x < x0) x0 = x;
+      if (x > x1) x1 = x;
+      if (y < y0) y0 = y;
+      if (y > y1) y1 = y;
+      if (x > 0 && !seen[p - 1] && gray[p - 1] > threshold) { seen[p - 1] = 1; stack.push(p - 1); }
+      if (x < w - 1 && !seen[p + 1] && gray[p + 1] > threshold) { seen[p + 1] = 1; stack.push(p + 1); }
+      if (y > 0 && !seen[p - w] && gray[p - w] > threshold) { seen[p - w] = 1; stack.push(p - w); }
+      if (y < h - 1 && !seen[p + w] && gray[p + w] > threshold) { seen[p + w] = 1; stack.push(p + w); }
+    }
+    if (size > bestSize) {
+      bestSize = size;
+      bestBox = [x0, y0, x1, y1];
+    }
+  }
+  if (!bestBox) return null;
+  const boxFraction = ((bestBox[2] - bestBox[0] + 1) * (bestBox[3] - bestBox[1] + 1)) / total;
+  if (bestSize / total < 0.12 || boxFraction > 0.93) return null; // kagit bulunamadi ya da zaten tam kadraj
+  const marginX = 0.03 * w;
+  const marginY = 0.03 * h;
+  const left = Math.max(0, bestBox[0] - marginX);
+  const top = Math.max(0, bestBox[1] - marginY);
+  const right = Math.min(w, bestBox[2] + marginX);
+  const bottom = Math.min(h, bestBox[3] + marginY);
+  return { x: left / w, y: top / h, w: (right - left) / w, h: (bottom - top) / h };
+}
+
+// Golge ve isik farkina dayanikli yerel esikleme (siyah yazi, beyaz zemin)
+function binarize(canvas) {
+  const { width: w, height: h } = canvas;
+  const context = canvas.getContext("2d");
+  const image = context.getImageData(0, 0, w, h);
+  const data = image.data;
+  const gray = new Uint8ClampedArray(w * h);
+  for (let i = 0, p = 0; i < data.length; i += 4, p += 1) gray[p] = (data[i] * 299 + data[i + 1] * 587 + data[i + 2] * 114) / 1000;
+  const integral = new Float64Array((w + 1) * (h + 1));
+  for (let y = 1; y <= h; y += 1) {
+    let rowSum = 0;
+    for (let x = 1; x <= w; x += 1) {
+      rowSum += gray[(y - 1) * w + (x - 1)];
+      integral[y * (w + 1) + x] = integral[(y - 1) * (w + 1) + x] + rowSum;
+    }
+  }
+  const radius = Math.max(15, Math.round(w / 16));
+  for (let y = 0; y < h; y += 1) {
+    const y0 = Math.max(0, y - radius);
+    const y1 = Math.min(h - 1, y + radius);
+    for (let x = 0; x < w; x += 1) {
+      const x0 = Math.max(0, x - radius);
+      const x1 = Math.min(w - 1, x + radius);
+      const area = (x1 - x0 + 1) * (y1 - y0 + 1);
+      const sum = integral[(y1 + 1) * (w + 1) + (x1 + 1)] - integral[y0 * (w + 1) + (x1 + 1)] - integral[(y1 + 1) * (w + 1) + x0] + integral[y0 * (w + 1) + x0];
+      const value = gray[y * w + x] < (sum / area) * 0.86 ? 0 : 255;
+      const offset = (y * w + x) * 4;
+      data[offset] = value;
+      data[offset + 1] = value;
+      data[offset + 2] = value;
+      data[offset + 3] = 255;
+    }
+  }
+  context.putImageData(image, 0, 0);
+}
+
+// Yazi satirlari en duz hale gelen aciyi (derece) bulur
+function estimateSkew(canvas) {
+  const scale = 500 / Math.max(canvas.width, canvas.height);
+  const small = document.createElement("canvas");
+  small.width = Math.max(8, Math.round(canvas.width * scale));
+  small.height = Math.max(8, Math.round(canvas.height * scale));
+  small.getContext("2d").drawImage(canvas, 0, 0, small.width, small.height);
+  binarize(small);
+  const { data } = small.getContext("2d").getImageData(0, 0, small.width, small.height);
+  const xs = [];
+  const ys = [];
+  for (let y = 0; y < small.height; y += 1) {
+    for (let x = 0; x < small.width; x += 1) {
+      if (data[(y * small.width + x) * 4] === 0) {
+        xs.push(x);
+        ys.push(y);
+      }
+    }
+  }
+  if (xs.length < 50) return 0;
+  const bins = new Float64Array(small.width + small.height + 8);
+  let bestAngle = 0;
+  let bestScore = -1;
+  for (let degrees = -12; degrees <= 12; degrees += 0.5) {
+    const radians = (degrees * Math.PI) / 180;
+    const cos = Math.cos(radians);
+    const sin = Math.sin(radians);
+    bins.fill(0);
+    for (let i = 0; i < xs.length; i += 1) bins[Math.round(ys[i] * cos - xs[i] * sin + small.width)] += 1;
+    let score = 0;
+    for (let i = 0; i < bins.length; i += 1) score += bins[i] * bins[i];
+    if (score > bestScore) {
+      bestScore = score;
+      bestAngle = degrees;
+    }
+  }
+  return bestAngle;
+}
+
+function rotateCanvas(canvas, degrees) {
+  const pad = Math.round(0.12 * Math.max(canvas.width, canvas.height));
+  const out = document.createElement("canvas");
+  out.width = canvas.width + pad * 2;
+  out.height = canvas.height + pad * 2;
+  const context = out.getContext("2d");
+  context.fillStyle = "#fff";
+  context.fillRect(0, 0, out.width, out.height);
+  context.translate(out.width / 2, out.height / 2);
+  context.rotate((-degrees * Math.PI) / 180);
+  context.drawImage(canvas, -canvas.width / 2, -canvas.height / 2);
+  return out;
+}
+
+async function prepareImage(file, binary = true) {
+  const bitmap = await loadBitmap(file);
+  const scale = Math.min(1, 2000 / Math.max(bitmap.width, bitmap.height));
+  let canvas = document.createElement("canvas");
   canvas.width = Math.round(bitmap.width * scale);
   canvas.height = Math.round(bitmap.height * scale);
-  const context = canvas.getContext("2d");
-  context.filter = "grayscale(1) contrast(1.35)";
-  context.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+  canvas.getContext("2d").drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+  if (bitmap.close) bitmap.close();
+  const box = findPaperBox(canvas);
+  if (box) {
+    const crop = document.createElement("canvas");
+    crop.width = Math.max(1, Math.round(box.w * canvas.width));
+    crop.height = Math.max(1, Math.round(box.h * canvas.height));
+    crop.getContext("2d").drawImage(canvas, box.x * canvas.width, box.y * canvas.height, crop.width, crop.height, 0, 0, crop.width, crop.height);
+    canvas = crop;
+  }
+  const skew = estimateSkew(canvas);
+  if (Math.abs(skew) >= 1) canvas = rotateCanvas(canvas, skew);
+  if (binary) {
+    binarize(canvas);
+  } else {
+    const context = canvas.getContext("2d");
+    const copy = document.createElement("canvas");
+    copy.width = canvas.width;
+    copy.height = canvas.height;
+    const copyContext = copy.getContext("2d");
+    copyContext.filter = "grayscale(1) contrast(1.35)";
+    copyContext.drawImage(canvas, 0, 0);
+    context.drawImage(copy, 0, 0);
+  }
   return canvas;
 }
 
@@ -1421,6 +1630,8 @@ function setScan(status, progress) {
 function openScan(title) {
   scanTitleEl.textContent = title;
   scanResult.innerHTML = "";
+  scanSuggest.innerHTML = "";
+  scanSuggestTitle.classList.add("hidden");
   scanActions.classList.add("hidden");
   setScan(t("scanLoading"), 0);
   ocrLogger = (message) => {
@@ -1437,11 +1648,22 @@ function closeScan() {
   document.body.classList.remove("no-scroll");
 }
 
-async function readImage(file) {
+// Fotograftaki satirlari ve okuma guvenlerini dondurur
+async function readLines(file) {
   const worker = await getOcrWorker(state.lang === "en" ? "eng" : "tur");
-  const canvas = await prepareImage(file);
-  const result = await worker.recognize(canvas);
-  return result.data.text || "";
+  await worker.setParameters({ tessedit_pageseg_mode: "6", preserve_interword_spaces: "1" });
+  for (const binary of [true, false]) {
+    const canvas = await prepareImage(file, binary);
+    const { data } = await worker.recognize(canvas);
+    const lines = (data.lines && data.lines.length
+      ? data.lines.map((line) => ({ text: line.text, confidence: line.confidence }))
+      : (data.text || "").split(/\r?\n/).map((text) => ({ text, confidence: 60 }))
+    )
+      .map((line) => ({ text: line.text.replace(/\s+/g, " ").trim(), confidence: line.confidence }))
+      .filter((line) => line.text);
+    if (lines.some((line) => (line.text.match(/\p{L}/gu) || []).length >= 3)) return lines;
+  }
+  return [];
 }
 
 // "2 kg domates", "3 yumurta", "Sut 2" gibi satirlari ayirir
@@ -1461,7 +1683,7 @@ function parseListLine(raw) {
   }
   line = line.replace(/[.,;:!?]+$/, "").trim();
   const value = qty ? parseFloat(String(qty).replace(",", ".")) : null;
-  return { name: line, qty: value > 0 && value <= 99 ? value : null, unit: /^(kg|kilo)$/i.test(unit) ? "kg" : "adet" };
+  return { name: line, qty: value > 0 && value <= 99 ? value : null, unit: /^(kg|kilo)$/i.test(unit) ? "kg" : "adet", explicit: Boolean(unit) };
 }
 
 function looksLikeWord(line) {
@@ -1469,33 +1691,72 @@ function looksLikeWord(line) {
   return letters >= 3 && letters / line.length >= 0.6 && line.length <= 40 && !/^(alisveris|market|shopping|grocery|liste|list)/.test(normalize(line));
 }
 
-function importLines(text) {
+const cleanOcrText = (text) => text.replace(/[^\p{L}\p{N}\s.,-]/gu, " ").replace(/\s+/g, " ").trim();
+
+function isCleanName(name) {
+  const words = name.split(" ");
+  const letters = (name.match(/\p{L}/gu) || []).length;
+  return words.length <= 3 && words.every((word) => /^\p{L}{3,}$/u.test(word.replace(/[.,-]+$/, ""))) && letters / name.length >= 0.9;
+}
+
+// Katalogdaki urunler otomatik eklenir; emin olunan ama katalogda olmayan satirlar "oneri" olur
+function importLines(lines) {
   const added = [];
-  text.split(/\r?\n/).forEach((raw) => {
-    const { name, qty, unit } = parseListLine(raw);
-    if (!name) return;
-    const found = findProducts(name);
-    const entries = found.length
-      ? found.map(({ product, category }) => ({ name: product[state.lang], category: category[state.lang], match: product }))
-      : looksLikeWord(name)
-        ? [{ name: name.charAt(0).toLocaleUpperCase(state.lang) + name.slice(1), category: t("manualCategory"), match: null }]
-        : [];
-    entries.forEach((entry) => {
-      const exists = entry.match
-        ? hasProduct(state.activeDay, entry.match)
-        : state.items.some((item) => item.day === state.activeDay && normalize(item.name) === normalize(entry.name));
-      if (exists || added.some((item) => normalize(item.name) === normalize(entry.name))) return;
-      const item = { name: entry.name, category: entry.category, day: state.activeDay, done: false };
-      if (qty && entries.length === 1) {
-        item.qty = qty;
-        item.unit = unit;
-      }
-      state.items.push(item);
-      added.push(item);
+  const suggestions = [];
+  lines.forEach(({ text, confidence }) => {
+    const { name, qty, unit, explicit } = parseListLine(cleanOcrText(text));
+    if (!name || name.split(" ").length > 5) return;
+    const words = name.split(" ").length;
+    const found = findProducts(name).filter(({ product }) => {
+      const shortest = Math.min(normalize(product.tr).length, normalize(product.en).length);
+      return !(shortest <= 3 && words > 2) && !(shortest <= 4 && confidence < 50);
     });
+    if (found.length) {
+      if (confidence < 12) return;
+      found.forEach(({ product, category }) => {
+        if (hasProduct(state.activeDay, product) || added.some((item) => normalize(item.name) === normalize(product[state.lang]))) return;
+        const item = { name: product[state.lang], category: category[state.lang], day: state.activeDay, done: false };
+        if (qty && found.length === 1 && (explicit || confidence >= 75)) {
+          item.qty = qty;
+          item.unit = unit;
+        }
+        state.items.push(item);
+        added.push(item);
+      });
+    } else if (confidence >= 70 && isCleanName(name) && !/^(alisveris|market|shopping|grocery|liste|list)/.test(normalize(name))) {
+      const label = capitalize(name);
+      const exists = state.items.some((item) => item.day === state.activeDay && normalize(item.name) === normalize(label));
+      if (!exists && !suggestions.some((item) => normalize(item.name) === normalize(label))) suggestions.push({ name: label, qty, unit });
+    }
   });
   saveState();
-  return added;
+  return { added, suggestions };
+}
+
+function showSuggestions(suggestions) {
+  scanSuggest.innerHTML = "";
+  scanSuggestTitle.classList.toggle("hidden", !suggestions.length);
+  scanSuggestTitle.textContent = t("scanSuggestTitle");
+  suggestions.forEach((suggestion) => {
+    const chip = makeElement("button", "", `+ ${suggestion.name}`);
+    chip.type = "button";
+    chip.addEventListener("click", () => {
+      const item = { name: suggestion.name, category: t("manualCategory"), day: state.activeDay, done: false };
+      if (suggestion.qty) {
+        item.qty = suggestion.qty;
+        item.unit = suggestion.unit;
+      }
+      state.items.push(item);
+      lastScanItems.push(item);
+      saveState();
+      scanResult.appendChild(makeElement("li", "", displayName(item)));
+      chip.remove();
+      scanUndo.classList.remove("hidden");
+      scanSuggestTitle.classList.toggle("hidden", !scanSuggest.children.length);
+      renderAll();
+    });
+    scanSuggest.appendChild(chip);
+  });
 }
 
 async function scanList(file) {
@@ -1503,15 +1764,16 @@ async function scanList(file) {
   const token = scanToken;
   openScan(t("scanTitle"));
   try {
-    const text = await readImage(file);
+    const lines = await readLines(file);
     if (token !== scanToken) return;
-    const added = importLines(text);
+    const { added, suggestions } = importLines(lines);
     lastScanItems = added;
     scanActions.classList.remove("hidden");
     scanUndo.classList.toggle("hidden", !added.length);
-    if (!added.length) return setScan(t("scanNothing"), 1);
-    setScan(tf("scanAdded", { n: added.length, day: activeDayName() }), 1);
+    if (!added.length && !suggestions.length) return setScan(t("scanNothing"), 1);
+    setScan(added.length ? tf("scanAdded", { n: added.length, day: activeDayName() }) : t("scanNoMatch"), 1);
     added.forEach((item) => scanResult.appendChild(makeElement("li", "", displayName(item))));
+    showSuggestions(suggestions);
     renderAll();
   } catch (error) {
     if (token !== scanToken) return;
@@ -1526,8 +1788,9 @@ async function scanRecipe(file) {
   const token = scanToken;
   openScan(t("recipeScanTitle"));
   try {
-    const text = normalize(await readImage(file));
+    const lines = await readLines(file);
     if (token !== scanToken) return;
+    const text = normalize(lines.filter((line) => line.confidence >= 50).map((line) => line.text).join(" "));
     const recipe = recipes.find((item) => item.keywords.some((keyword) => text.includes(normalize(keyword))));
     closeScan();
     state.aiMessage = recipe ? tf("recipeScanFound", { recipe: recipe[state.lang] }) : t("recipeScanNone");
